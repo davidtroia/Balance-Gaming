@@ -7,8 +7,12 @@ import { cryptoRng, seededRng } from '../engine/rng.js';
 import { symbolSvg, SVG_DEFS } from './art.js';
 import { unlock, sfx, reelTicker, setMuted, isMuted, startTheme, setMood, duckTheme, say, applause, preloadVoices, fanfare, stopFanfare, prefetchMusic } from './audio.js';
 import { startConfetti, createOverlay } from './fx.js';
+// The edition module decides how play money works: the demo refills play
+// credits for free; the store app swaps in app/edition (saved coin wallet,
+// bonuses and the coin store). See scripts/build-app.js.
+import * as E from './edition.js';
 
-const BETS = [0.2, 0.5, 1, 2, 5, 10, 25, 50, 100, 250, 500];
+const BETS = E.BETS;
 const TIERS = [[100, 'LEGENDARY', 'legendary', 1], [50, 'EPIC WIN', 'epicwin', 0.9], [25, 'MEGA WIN', 'megawin', 0.75], [10, 'BIG WIN', 'bigwin', 0.6]];
 // Recorded rounds for the sales-demo buttons (found with the simulator).
 const SHOWCASE = { fs: 16983, hw: 5085, cw: 95 };
@@ -20,11 +24,11 @@ const rng = seedParam ? seededRng(Number(seedParam)) : cryptoRng();
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const money = (x) => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = E.fmt;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let balance = 10000;
-let betIdx = 2;
+let balance = E.loadBalance();
+let betIdx = E.DEFAULT_BET;
 let busy = false;
 const bet = () => BETS[betIdx];
 
@@ -190,7 +194,7 @@ function party(on) { $('machine').classList.toggle('party', on); }
 function renderHud() {
   $('balance').textContent = money(balance);
   $('bet').textContent = money(bet());
-  document.body.classList.toggle('high-limit', bet() >= 100);
+  document.body.classList.toggle('high-limit', betIdx >= 8);
   for (const el of document.querySelectorAll('[data-jp]')) {
     const jp = el.dataset.jp;
     const value = jp === 'GRAND' ? C.HOLD_AND_WIN.grand.value : C.COIN_VALUES.find((c) => c.jackpot === jp).value;
@@ -520,16 +524,15 @@ async function spin(roundRng = rng) {
   if (busy) return;
   stopFanfare();
   if (balance < bet()) {
-    balance += 10000;
-    renderHud();
-    led('Topped up 10,000 play credits', true);
+    E.shortfall(game);
     return;
   }
   busy = true;
   setControls(false);
   balance -= bet();
+  E.saveBalance(balance);
   renderHud();
-  $('win').textContent = '0.00';
+  $('win').textContent = money(0);
   led('Good luck!');
   sfx.spinStart();
 
@@ -571,10 +574,12 @@ async function spin(roundRng = rng) {
   else if (total > 0) led(`Total win ${money(total)}`);
   else led('Spin again · the parade rolls on');
 
-  balance += total;
+  balance += E.payout(total);
+  E.saveBalance(balance);
   renderHud();
   busy = false;
   setControls(true);
+  E.afterSpin(game);
 }
 
 function setControls(on) {
@@ -582,6 +587,20 @@ function setControls(on) {
   $('spin').classList.toggle('spinning', !on);
   document.querySelectorAll('.showcase button, #betUp, #betDown').forEach((b) => { b.disabled = !on; });
 }
+
+// What the edition module may read and change. Coins only move between
+// spins, never while the reels are running.
+const game = {
+  get balance() { return balance; },
+  get busy() { return busy; },
+  bet,
+  credit(n) { balance += n; E.saveBalance(balance); renderHud(); },
+  led,
+  renderHud,
+  sfx,
+  say,
+  confetti: (x, y) => fx.sparkle(x, y, 40),
+};
 
 // ---------- wiring ----------
 
@@ -607,6 +626,7 @@ function showTab(name) {
 document.querySelectorAll('.guide-tabs [data-tab]').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 document.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => spin(seededRng(SHOWCASE[b.dataset.show]))));
 $('startBtn').addEventListener('click', () => {
+  if (!E.canStart()) return;
   unlock();
   sfx.featureStart();
   startTheme();
@@ -614,6 +634,7 @@ $('startBtn').addEventListener('click', () => {
   say('welcome');
   $('intro').hidden = true;
   $('spin').focus();
+  E.started(game);
 });
 
 function refreshCoinLabels() {
@@ -630,6 +651,7 @@ function renderPaytable() {
 // Opening board: a friendly first look that shows off the premium symbols.
 const opening = [['H1', 'A', 'COIN', 'K'], ['Q', 'H2', 'WILD', 'J'], ['SCAT', 'H3', 'T', 'H1'], ['K', 'WILD', 'H4', 'Q'], ['J', 'COIN', 'A', 'H2']];
 renderHud();
+$('win').textContent = money(0);
 sizeCells();
 opening.forEach((syms, r) => setReel(r, syms, (row) => (syms[row] === 'COIN' ? { value: 2 } : null)));
 placeBulbs();

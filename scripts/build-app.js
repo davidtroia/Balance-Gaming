@@ -2,8 +2,10 @@
 //   node scripts/build-app.js            -> app/www (Capacitor webDir, store apps)
 //   node scripts/build-app.js telegram   -> app/www-telegram (host anywhere over https)
 // Same game and math as the demo. Differences: the sales-demo replay buttons and
-// ?seed= replays are removed, and the copy says plainly that this is free-to-play
-// with play credits that have no cash value.
+// ?seed= replays are removed, app/edition replaces demo/edition.js (saved coin
+// wallet, free bonuses, Coin Shop, 18+ gate, spending limit, legal pages), and
+// the copy says plainly that this is free-to-play with coins that have no cash
+// value. The Telegram build has no Coin Shop.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +17,14 @@ const out = path.join(root, 'app', target === 'telegram' ? 'www-telegram' : 'www
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'demo'), path.join(out, 'demo'), { recursive: true });
 fs.cpSync(path.join(root, 'engine'), path.join(out, 'engine'), { recursive: true });
+// Store edition of the coin economy, plus its styles and legal pages.
+const ed = path.join(root, 'app', 'edition');
+for (const f of ['edition.js', 'config.js', 'purchases.js', 'edition.css']) fs.copyFileSync(path.join(ed, f), path.join(out, 'demo', f));
+fs.cpSync(path.join(ed, 'legal'), path.join(out, 'legal'), { recursive: true });
+if (target === 'telegram') {
+  const cfg = path.join(out, 'demo', 'config.js');
+  fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace('enabled: true,', 'enabled: false,'));
+}
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=demo/index.html"><a href="demo/index.html">Play</a>');
 
 const must = (text, find, repl) => {
@@ -27,8 +37,12 @@ const htmlPath = path.join(out, 'demo', 'index.html');
 let html = fs.readFileSync(htmlPath, 'utf8');
 html = html.replace(/\s*<div class="showcase">[\s\S]*?<\/div>/, '');
 html = html.replace(/<p class="notice">[\s\S]*?<\/p>/,
-  '<p class="notice">Free-to-play entertainment for adults 18+. Play credits have no cash value and cannot be redeemed. No real-money gambling and no prizes. Winning in this game does not mean you will win real money.</p>');
-html = must(html, 'Sound on. Play credits only.', 'Sound on. Play credits only. 18+');
+  '<p class="notice">For entertainment only, for adults 18+. Coins have no cash value and cannot be redeemed. No real-money gambling and no prizes. Winning in this game does not mean you would win at real-money gambling.</p>');
+html = must(html, 'Sound on. Play credits only.', 'Sound on. Coins have no cash value. 18+');
+html = must(html, '<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="edition.css">');
+// The player guide shows no return-to-player figure in the consumer app.
+html = html.replace(/<span>Return to player <b>[^<]*<\/b><\/span>/, '');
+html = html.replace(/<p class="small">The return to player was measured[^<]*<\/p>/, '<p class="small">Every spin is random and independent; past results never change the next spin. Coins are for entertainment only and have no cash value.</p>');
 if (target === 'telegram') {
   html = must(html, '</head>', '  <script src="https://telegram.org/js/telegram-web-app.js"></script>\n</head>');
   html = must(html, '</body>', '  <script>try{var t=window.Telegram&&Telegram.WebApp;if(t){t.ready();t.expand();t.disableVerticalSwipes&&t.disableVerticalSwipes();}}catch(e){}</script>\n</body>');

@@ -13,9 +13,9 @@ export const STORE = {
   regionUrl: '',
   // Places where coin sales are switched off. Washington State treats
   // purchased casino coins as gambling (Kater v. Churchill Downs, 9th Cir.
-  // 2018; State v. Playtika and Aristocrat, filed July 2026).
+  // 2018; State v. Playtika and Aristocrat, filed February 2026).
   blockedRegions: ['US-WA'],
-  supportEmail: 'support@balancedigital.games',
+  supportEmail: 'support@balancedigitalllc.com',
 };
 
 // Coin packs. Product ids must match the consumable in-app purchases set up in

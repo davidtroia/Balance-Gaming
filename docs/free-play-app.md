@@ -20,7 +20,7 @@ The engine, RTP (96.25%), art and audio are untouched.
 - **Coin Shop.** Six consumable packs from $0.99 to $49.99 (`app/edition/config.js`). Purchases go through `cordova-plugin-purchase` (StoreKit on iPhone, Play Billing on Android). Each transaction is credited once.
 - **Washington block and server switch.** On launch the app calls a tiny Cloudflare Worker (`app/server/region-worker.js`) that returns the player's country and state from their IP address and stores nothing. Coin sales are off in Washington. Editing that worker can switch the shop off everywhere or change the blocked list with no app update. Until `STORE.regionUrl` is set, or when the check fails, the shop stays closed (fail closed).
 - **18+ gate** on first launch, **monthly spending limit** on by default ($100, lowering is instant, raising waits 24 hours), **take a break** (locks the shop for 1, 7 or 30 days), purchase history, 1-800-GAMBLER link, and **delete my data**.
-- **Legal pages** in `app/edition/legal/`: Terms of Service, Privacy Policy, Responsible Play. Host copies on the website for the store listing URLs. Support email in the pages: support@balancedigital.games (create this mailbox).
+- **Legal pages** in `app/edition/legal/`: Terms of Service, Privacy Policy, Responsible Play. Host copies on the website for the store listing URLs. Support email in the pages: support@balancedigitalllc.com (create this mailbox).
 - **Test in a browser:** `npm run demo` from the repo root, then open `/app/www/demo/index.html?teststore=1` after `npm run build` in `app/`. The test store charges nothing. Add `&region=WA` to see the Washington block.
 - **Telegram build** has no Coin Shop (Telegram requires its own Stars payments for digital goods).
 

@@ -125,3 +125,8 @@
   .ed-bonus { min-width: 96px; padding: 0 10px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .ed-bonus.ready, .ed-sheet[open], .ed-toast.show { animation: none; } }
+
+/* connection notices */
+.ed-conn { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--gold-hi); }
+.ed-net { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 45; padding: 8px 14px; border-radius: 99px; background: rgba(20, 6, 34, .94); border: 1px solid var(--gold); font: 700 13px var(--ui); box-shadow: 0 6px 16px rgba(0, 0, 0, .5); }
+#edSaveSec[hidden] { display: none; }

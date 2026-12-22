@@ -19,11 +19,18 @@ fs.cpSync(path.join(root, 'demo'), path.join(out, 'demo'), { recursive: true });
 fs.cpSync(path.join(root, 'engine'), path.join(out, 'engine'), { recursive: true });
 // Store edition of the coin economy, plus its styles and legal pages.
 const ed = path.join(root, 'app', 'edition');
-for (const f of ['edition.js', 'config.js', 'purchases.js', 'edition.css']) fs.copyFileSync(path.join(ed, f), path.join(out, 'demo', f));
+for (const f of ['edition.js', 'config.js', 'cloud.js', 'purchases.js', 'edition.css']) fs.copyFileSync(path.join(ed, f), path.join(out, 'demo', f));
+// The wallet rules, so the game can run them on the device when there is no
+// wallet server (Telegram, or before the server is deployed). Same layout as
+// the repo so their relative imports of engine/ and app/edition/config.js work.
+fs.cpSync(path.join(root, 'app', 'server', 'wallet'), path.join(out, 'app', 'server', 'wallet'), { recursive: true, filter: (f) => !f.endsWith('worker.js') });
+fs.mkdirSync(path.join(out, 'app', 'edition'), { recursive: true });
+fs.copyFileSync(path.join(ed, 'config.js'), path.join(out, 'app', 'edition', 'config.js'));
 fs.cpSync(path.join(ed, 'legal'), path.join(out, 'legal'), { recursive: true });
 if (target === 'telegram') {
-  const cfg = path.join(out, 'demo', 'config.js');
-  fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace('enabled: true,', 'enabled: false,'));
+  for (const cfg of [path.join(out, 'demo', 'config.js'), path.join(out, 'app', 'edition', 'config.js')]) {
+    fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace('enabled: true,', 'enabled: false,'));
+  }
 }
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=demo/index.html"><a href="demo/index.html">Play</a>');
 

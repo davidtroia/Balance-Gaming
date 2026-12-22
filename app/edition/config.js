@@ -3,24 +3,28 @@
 // for a target (the Telegram build has no store).
 
 export const STORE = {
-  // Master switch for selling coin packs. Purchases also stay off where the
-  // region check below blocks them or cannot be completed.
+  // Master switch for selling coin packs in this build. The wallet server can
+  // also close the shop everywhere, and it blocks sales by state.
   enabled: true,
-  // Region check: a tiny Cloudflare Worker (app/server/region-worker.js) that
-  // answers {"country":"US","region":"WA"} from the caller's IP address and
-  // keeps nothing. Set this to its URL after deploying it. While it is empty
-  // or unreachable, purchases stay off everywhere (fail closed).
-  regionUrl: '',
-  // Places where coin sales are switched off. Washington State treats
-  // purchased casino coins as gambling (Kater v. Churchill Downs, 9th Cir.
-  // 2018; State v. Playtika and Aristocrat, filed February 2026).
-  blockedRegions: ['US-WA'],
+  // The cloud coin wallet (app/server, a Cloudflare Worker). Every spin, bonus
+  // and purchase is settled there, so coins survive a new phone. Paste the
+  // Worker's URL here after deploying it, e.g. https://mgm-wallet.<name>.workers.dev
+  // Empty: the game runs the same wallet rules on the device with no Coin Shop.
+  walletUrl: '',
+  // RevenueCat public SDK keys (Project settings > API keys). These are meant
+  // to ship inside the app; the secret key only goes on the server.
+  revenueCat: { ios: '', android: '' },
+  // Sign in with Google on Android ("Save my coins"): the Web client id from
+  // Google Cloud console > APIs & Services > Credentials. iPhone uses Sign in
+  // with Apple and needs no id here.
+  googleWebClientId: '',
   supportEmail: 'support@balancedigitalllc.com',
 };
 
 // Coin packs. Product ids must match the consumable in-app purchases set up in
-// App Store Connect and Google Play Console. Prices shown come from the store
-// itself; usd is only a fallback label and is used for the spending limit.
+// App Store Connect, Google Play Console and RevenueCat exactly. Prices shown
+// come from the store itself; usd is the fallback label and is what the
+// spending limit counts. The wallet server reads this list too.
 export const PACKS = [
   { id: 'com.balancedigital.mardigrasmayhem.coins.starter', name: 'Starter Beads', coins: 100_000, usd: 0.99 },
   { id: 'com.balancedigital.mardigrasmayhem.coins.pouch', name: 'Doubloon Pouch', coins: 220_000, usd: 1.99, bonus: 10 },

@@ -529,14 +529,26 @@ async function spin(roundRng = rng) {
   }
   busy = true;
   setControls(false);
-  balance -= bet();
+  // The store app plays the round on its wallet server (E.serverSpin) and only
+  // animates the result; the demo plays it here.
+  let round;
+  let settled = null;
+  if (E.serverSpin) {
+    const r = await E.serverSpin(bet());
+    if (!r) { busy = false; setControls(true); return; }
+    round = r.round;
+    settled = r.balance;
+    balance = r.balance - r.win;
+  } else {
+    balance -= bet();
+    round = playRound(roundRng, reels, C);
+  }
   E.saveBalance(balance);
   renderHud();
   $('win').textContent = money(0);
   led('Good luck!');
   sfx.spinStart();
 
-  const round = playRound(roundRng, reels, C);
   await spinReels(round.landed, reels.base, round.landedCoins);
 
   if (round.climbing.length) await playClimbingWilds(round);
@@ -574,7 +586,7 @@ async function spin(roundRng = rng) {
   else if (total > 0) led(`Total win ${money(total)}`);
   else led('Spin again · the parade rolls on');
 
-  balance += E.payout(total);
+  balance = settled ?? balance + E.payout(total);
   E.saveBalance(balance);
   renderHud();
   busy = false;
@@ -595,6 +607,7 @@ const game = {
   get busy() { return busy; },
   bet,
   credit(n) { balance += n; E.saveBalance(balance); renderHud(); },
+  setBalance(n) { balance = n; E.saveBalance(balance); renderHud(); },
   led,
   renderHud,
   sfx,

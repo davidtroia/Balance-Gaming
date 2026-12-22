@@ -1,77 +1,70 @@
-// In-app purchases for coin packs, through cordova-plugin-purchase
-// (Apple StoreKit on iPhone, Google Play Billing on Android).
-// Outside the native app (browser, Telegram) there is no store; a test store
-// that charges nothing is available in a desktop browser with ?teststore=1.
+// Coin packs through RevenueCat (@revenuecat/purchases-capacitor), which runs
+// Apple StoreKit on iPhone and Google Play Billing on Android and checks every
+// receipt on its servers. The app never credits coins itself: after the store
+// sheet closes it asks the wallet server to sync, and the server credits each
+// transaction RevenueCat confirms, once. A RevenueCat webhook to the same
+// server is the backup if the app closes mid-purchase, and takes coins back
+// when Apple or Google refunds a pack.
+//
+// In a desktop browser with ?teststore=1 a test store charges nothing and goes
+// through the dev wallet in scripts/serve.js.
 
-import { PACKS } from './config.js';
+import { STORE, PACKS } from './config.js';
+import * as Cloud from './cloud.js';
 
-const native = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-const testMode = () => !native() && new URLSearchParams(location.search).has('teststore');
+const native = () => !!window.Capacitor?.isNativePlatform?.();
+const platform = () => window.Capacitor?.getPlatform?.();
+const RC = () => window.Capacitor?.Plugins?.Purchases;
 
 let ready = false;
-let onCoins = () => {};
-let onError = () => {};
-const prices = {};
+const products = {}; // product id -> RevenueCat store product
+export const available = () => ready;
+export const priceOf = (pack) => products[pack.id]?.priceString || `$${pack.usd.toFixed(2)}`;
 
-// Every finished transaction id is remembered so a pack is never credited twice
-// (the store can replay a transaction after an app restart).
-const DONE_KEY = 'mgm.v1.creditedTx';
-const credited = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
-function markCredited(tx) {
-  credited.add(tx);
-  localStorage.setItem(DONE_KEY, JSON.stringify([...credited].slice(-500)));
+export async function init(playerId) {
+  if (Cloud.mode === 'dev') { ready = true; return; }
+  if (!native() || Cloud.mode !== 'remote' || !RC()) return;
+  const apiKey = platform() === 'ios' ? STORE.revenueCat.ios : STORE.revenueCat.android;
+  if (!apiKey) return;
+  // The wallet's player id is the RevenueCat app user id, so every purchase
+  // is recorded against the wallet that should receive the coins.
+  await RC().configure({ apiKey, appUserID: playerId });
+  const { products: list } = await RC().getProducts({ productIdentifiers: PACKS.map((p) => p.id), type: 'NON_SUBSCRIPTION' });
+  for (const p of list) products[p.identifier] = p;
+  ready = list.length > 0;
 }
 
-export function available() { return ready; }
-export function priceOf(pack) { return prices[pack.id] || `$${pack.usd.toFixed(2)}`; }
-
-// handlers.coins(pack, txId) is called once per paid pack, after the store
-// has approved and verified it.
-export async function init(handlers) {
-  onCoins = handlers.coins;
-  onError = handlers.error || (() => {});
-  if (testMode()) { ready = true; return; }
-  if (!native()) return;
-  await new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })));
-  const Cdv = window.CdvPurchase;
-  if (!Cdv) return;
-  const { store, ProductType, Platform, LogLevel } = Cdv;
-  const platform = window.Capacitor.getPlatform() === 'ios' ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
-  store.verbosity = LogLevel.WARNING;
-  store.register(PACKS.map((p) => ({ id: p.id, type: ProductType.CONSUMABLE, platform })));
-  store.when()
-    .productUpdated((product) => { const offer = product.getOffer && product.getOffer(); const price = offer && offer.pricingPhases[0]?.price; if (price) prices[product.id] = price; })
-    .approved((tx) => tx.verify())
-    .verified((receipt) => {
-      for (const tx of receipt.sourceReceipt.transactions) {
-        const id = tx.transactionId;
-        if (!credited.has(id)) {
-          for (const p of tx.products) {
-            const pack = PACKS.find((k) => k.id === p.id);
-            if (pack) onCoins(pack, id);
-          }
-          markCredited(id);
-        }
-      }
-      receipt.finish();
-    });
-  store.error((e) => onError(e && e.message ? e.message : String(e)));
-  await store.initialize([platform]);
-  ready = true;
+// After signing in moves this phone to another wallet.
+export async function switchPlayer(playerId) {
+  if (ready && Cloud.mode === 'remote') await RC().logIn({ appUserID: playerId });
 }
 
-// Starts a purchase. Coins arrive through handlers.coins when the store
-// approves it; a cancelled sheet simply returns.
+// Opens the store's payment sheet. Resolves { cancelled: true } if the player
+// backs out, otherwise the wallet sync result { credited: [...], wallet }.
 export async function buy(pack) {
-  if (testMode()) {
-    const id = `test-${Date.now()}`;
-    markCredited(id);
-    onCoins(pack, id);
-    return;
+  if (Cloud.mode === 'dev') return Cloud.devPurchase(pack.id);
+  const product = products[pack.id];
+  if (!product) throw new Cloud.WalletError('product', 'This pack is not available right now. Please try again later.');
+  try {
+    await RC().purchaseStoreProduct({ product });
+  } catch (e) {
+    if (e?.userCancelled || e?.code === '1' || e?.code === 1) return { cancelled: true };
+    // Payment pending (Ask to Buy, slow card): coins arrive through the webhook.
+    if (e?.code === '20' || e?.code === 20) throw new Cloud.WalletError('pending', 'Your purchase is waiting for approval. Your coins will arrive as soon as it goes through.');
+    throw new Cloud.WalletError('store', e?.message || 'The purchase did not go through. You have not been charged.');
   }
-  const { store } = window.CdvPurchase;
-  const offer = store.get(pack.id)?.getOffer();
-  if (!offer) { onError('This pack is not available right now. Please try again later.'); return; }
-  const err = await offer.order();
-  if (err && err.code !== window.CdvPurchase.ErrorCode.PAYMENT_CANCELLED) onError(err.message);
+  return syncWithRetry();
+}
+
+// RevenueCat can take a moment to see a brand-new transaction.
+export async function syncWithRetry() {
+  let last = null;
+  for (const wait of [0, 1500, 3000, 6000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    try {
+      last = await Cloud.sync();
+      if (last.credited.length) return last;
+    } catch (e) { if (e.code === 'setup') throw e; }
+  }
+  return last || { credited: [], wallet: null };
 }

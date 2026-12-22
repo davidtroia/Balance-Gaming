@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node ../scripts/build-app.js",
     "build:telegram": "node ../scripts/build-app.js telegram",
-    "sync": "npm run build && cap sync"
+    "sync": "npm run build && cap sync",
+    "wallet:dev": "cd server && npx wrangler dev",
+    "wallet:deploy": "cd server && npx wrangler deploy"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
@@ -16,6 +18,8 @@
     "@capacitor/ios": "^7.0.0",
     "@capacitor/splash-screen": "^7.0.0",
     "@capacitor/status-bar": "^7.0.0",
-    "cordova-plugin-purchase": "^13.20.0"
+    "@revenuecat/purchases-capacitor": "^11.3.3",
+    "@capgo/capacitor-social-login": "^7.20.0",
+    "@capacitor/preferences": "^7.0.4"
   }
 }

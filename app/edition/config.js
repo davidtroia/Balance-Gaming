@@ -10,7 +10,7 @@ export const STORE = {
   // and purchase is settled there, so coins survive a new phone. Paste the
   // Worker's URL here after deploying it, e.g. https://mgm-wallet.<name>.workers.dev
   // Empty: the game runs the same wallet rules on the device with no Coin Shop.
-  walletUrl: '',
+  walletUrl: 'https://mgm-wallet.troiadavid.workers.dev',
   // RevenueCat public SDK keys (Project settings > API keys). These are meant
   // to ship inside the app; the secret key only goes on the server.
   revenueCat: { ios: '', android: '' },

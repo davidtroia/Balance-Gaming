@@ -12,16 +12,59 @@ function fitCanvas(canvas) {
   return g;
 }
 
-// Mardi Gras confetti: purple, green and gold flakes that tumble as they fall.
+// Parade throws drifting down behind the game: mostly purple, green and gold
+// confetti, with the odd strand of beads and a spinning doubloon mixed in,
+// the way they rain off the floats.
 const CONFETTI = ['#9b4dff', '#7a2fd0', '#2fc45a', '#1f9e46', '#f3c440', '#ffe08a'];
+const THROW = [['#b46bff', '#5a1a9a'], ['#4ee07a', '#0f6a30'], ['#ffd96a', '#8a5a00']];
+function throwKind(i) { return i % 9 === 4 ? 'beads' : i % 13 === 7 ? 'doubloon' : 'flake'; }
+
+// One bead of each color is painted once and stamped along the strand.
+const beadSprites = new Map();
+function beadSprite([hi, lo]) {
+  if (!beadSprites.has(hi)) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 12;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(4.6, 4.6, 0.5, 6, 6, 6);
+    grad.addColorStop(0, '#fff'); grad.addColorStop(0.35, hi); grad.addColorStop(1, lo);
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(6, 6, 5.6, 0, Math.PI * 2); g.fill();
+    beadSprites.set(hi, c);
+  }
+  return beadSprites.get(hi);
+}
+// A short strand of beads hanging in a loose curve.
+function drawBeads(g, b) {
+  const img = beadSprite(b.tone);
+  for (let k = 0; k < 8; k++) {
+    const u = k / 7 - 0.5;
+    g.drawImage(img, u * 46 - 4, Math.cos(u * 2.4) * -11 + 7, 8, 8);
+  }
+}
+// An anodized doubloon seen turning in the air.
+function drawDoubloon(g, b) {
+  const [hi, lo] = b.tone;
+  g.fillStyle = lo;
+  g.beginPath(); g.ellipse(0, 1, 9, 9, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = hi;
+  g.beginPath(); g.ellipse(0, 0, 9, 9, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
+  g.beginPath(); g.arc(0, 0, 6.5, 0, Math.PI * 2); g.stroke();
+}
+
 export function startConfetti(canvas) {
   let g = fitCanvas(canvas);
   addEventListener('resize', () => { g = fitCanvas(canvas); });
-  const bits = Array.from({ length: 60 }, () => ({
+  const bits = Array.from({ length: 60 }, (_, i) => ({
+    kind: throwKind(i),
     x: Math.random(), y: Math.random(), w: 4 + Math.random() * 5, h: 7 + Math.random() * 6,
     s: 0.25 + Math.random() * 0.6, d: Math.random() * 6, spin: Math.random() * 6, vs: 0.02 + Math.random() * 0.05,
     color: CONFETTI[Math.floor(Math.random() * CONFETTI.length)],
+    tone: THROW[Math.floor(Math.random() * THROW.length)],
   }));
+  // Beads and doubloons are heavier than paper: they fall faster and turn slower.
+  for (const b of bits) if (b.kind !== 'flake') { b.s *= 1.5; b.vs *= 0.5; }
   let storm = 1;
   function frame(t) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -31,15 +74,25 @@ export function startConfetti(canvas) {
         b.y += (b.s * storm) / h * 1.6;
         b.x += Math.sin(t / 1400 + b.d) * 0.0005 * storm;
         b.spin += b.vs * storm;
-        if (b.y > 1.02) { b.y = -0.02; b.x = Math.random(); }
+        if (b.y > 1.04) { b.y = -0.04; b.x = Math.random(); }
       }
       g.save();
       g.translate(b.x * w, b.y * h);
-      g.rotate(b.d + b.spin * 0.6);
-      g.scale(1, Math.cos(b.spin));
-      g.globalAlpha = 0.75;
-      g.fillStyle = b.color;
-      g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+      if (b.kind === 'beads') {
+        g.rotate(Math.sin(b.spin) * 0.6 + b.d);
+        g.globalAlpha = 0.8;
+        drawBeads(g, b);
+      } else if (b.kind === 'doubloon') {
+        g.scale(Math.cos(b.spin), 1);
+        g.globalAlpha = 0.85;
+        drawDoubloon(g, b);
+      } else {
+        g.rotate(b.d + b.spin * 0.6);
+        g.scale(1, Math.cos(b.spin));
+        g.globalAlpha = 0.75;
+        g.fillStyle = b.color;
+        g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+      }
       g.restore();
     }
     requestAnimationFrame(frame);

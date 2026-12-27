@@ -124,6 +124,12 @@
   .ed-get b { font-size: 12px; }
   .ed-bonus { min-width: 96px; padding: 0 10px; font-size: 12px; }
 }
+body.fitted .ed-days { gap: 4px; }
+body.fitted .ed-days li { padding: 6px 1px; font-size: 9px; }
+body.fitted .ed-days li b { font-size: 9.5px; letter-spacing: -.02em; }
+body.fitted .ed-days .ed-coin { width: 16px; height: 16px; }
+body.fitted .ed-get b { font-size: 12px; }
+body.fitted .ed-bonus { min-width: 96px; padding: 0 10px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .ed-bonus.ready, .ed-sheet[open], .ed-toast.show { animation: none; } }
 
 /* connection notices */

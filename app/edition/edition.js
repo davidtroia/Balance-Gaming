@@ -43,7 +43,8 @@ const now = () => Date.now() + skew;
 const platform = () => window.Capacitor?.getPlatform?.() || 'web';
 
 // ---------- page furniture ----------
-const coinSvg = '<svg class="ed-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="7.5" class="rim"/><path d="M12 6.2c-1.4 1.7-1.6 3.4-.6 5.3h1.2c1-1.9.8-3.6-.6-5.3zm-1.6 5.6c-1.5.2-3-.3-3.4-1.5-.3-1 .8-1.7 1.6-1.1.5.4.3 1.1-.3 1.2.6.4 1.5.2 1.8-.6zm3.2 0c1.5.2 3-.3 3.4-1.5.3-1-.8-1.7-1.6-1.1-.5.4-.3 1.1.3 1.2-.6.4-1.5.2-1.8-.6zM9 12.1h6v1H9zm2 1.1-.9 2.6 1.9-1 1.9 1-.9-2.6z" class="fdl"/></svg>';
+// The gold doubloon from the 3D coin art, used wherever an amount of coins is shown.
+const coinSvg = `<img class="ed-coin" src="${new URL('./packs/coin.webp', import.meta.url).href}" alt="" width="64" height="64" decoding="async">`;
 
 document.querySelector('.cabinet').insertAdjacentHTML('afterbegin', `
   <nav class="ed-bar" aria-label="Coins and settings">

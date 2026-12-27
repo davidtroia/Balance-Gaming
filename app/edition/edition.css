@@ -23,9 +23,7 @@
 @keyframes edPulse { 50% { box-shadow: 0 4px 0 #6a4000, 0 0 18px rgba(91, 226, 127, .9), inset 0 1px 0 rgba(255, 255, 255, .3); } }
 
 .ed-coin { width: 20px; height: 20px; flex: none; }
-.ed-coin circle { fill: #f0c24a; stroke: #8a5a00; stroke-width: 1.2; }
-.ed-coin circle.rim { fill: #ffd96a; stroke: #b47a10; }
-.ed-coin .fdl { fill: #8a5a00; }
+.ed-coin { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
 
 .controls .meter:has(#balance) { cursor: pointer; }
 

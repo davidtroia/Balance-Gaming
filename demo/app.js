@@ -184,8 +184,12 @@ function placeBulbs() {
 }
 
 function led(text, flash = false) {
-  $('ledText').textContent = text;
-  const el = $('led');
+  const span = $('ledText'), el = $('led');
+  span.textContent = text;
+  // A long line shrinks to fit the banner, so it never widens the cabinet.
+  span.style.fontSize = '';
+  const fit = el.clientWidth / span.offsetWidth;
+  if (fit < 1) span.style.fontSize = `${(parseFloat(getComputedStyle(span).fontSize) * fit * 0.98).toFixed(2)}px`;
   el.classList.remove('flash');
   if (flash) { void el.offsetWidth; el.classList.add('flash'); }
 }

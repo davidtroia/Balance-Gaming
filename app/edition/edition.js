@@ -250,7 +250,7 @@ function dailyState() {
 function openDaily() {
   const st = dailyState();
   if (!st.due || !game) return;
-  $('edDays').innerHTML = FREE.daily.map((c, i) => `<li class="${i < st.step ? 'done' : i === st.step ? 'now' : ''}"><small>Day ${i + 1}</small>${coinSvg}<b>${fmt(c)}</b></li>`).join('');
+  $('edDays').innerHTML = FREE.daily.map((c, i) => `<li class="${i < st.step ? 'done' : i === st.step ? 'now' : ''}"><small>Day ${i + 1}</small>${coinSvg}<b>${fmt(c / 1000)}K</b></li>`).join('');
   $('edDailyClaim').textContent = `Collect ${fmt(FREE.daily[st.step])}`;
   $('edDailyClaim').disabled = false;
   if (!$('edDaily').open) $('edDaily').showModal();

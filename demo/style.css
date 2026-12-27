@@ -505,6 +505,21 @@ dialog h2.tiles { --tw: clamp(20px, 6.4vw, 30px); margin: 0; }
   .bet-key { width: 78px; }
   .side { grid-column: 1; }
 }
+/* The phone layout follows the fitted cabinet, not the screen width: wide
+   portrait screens (foldables such as iPhone Duo's inner display, 561-700px)
+   zoom the 430px phone cabinet too, so they need the same rules. */
+body.fitted .machine { padding: 16px 12px; border-radius: 20px; border-width: 5px; }
+body.fitted .corner { width: 36px; height: 36px; }
+body.fitted .corner.tl { top: -18px; left: -14px; } body.fitted .corner.tr { top: -18px; right: -14px; }
+body.fitted .corner.bl { bottom: -18px; left: -14px; } body.fitted .corner.br { bottom: -18px; right: -14px; }
+body.fitted .reels { gap: 3px; }
+body.fitted .parade { grid-template-columns: 1fr auto; }
+body.fitted .parade-label { display: none; }
+body.fitted .controls { grid-template-columns: 1fr 1fr; justify-items: center; }
+body.fitted .bet { grid-column: 1; }
+body.fitted .spin { grid-column: 2; grid-row: 2 / span 2; width: 140px; }
+body.fitted .bet-key { width: 78px; }
+body.fitted .side { grid-column: 1; }
 /* Reduce Motion stills the street (lamps, stars) and the spinning burst
    rays. Reels, lights and win celebrations stay, since they are the game. */
 @media (prefers-reduced-motion: reduce) {

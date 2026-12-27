@@ -9,8 +9,9 @@ const TILE = {
   H4: new URL('./img/mask.webp', import.meta.url).href,
   A: new URL('./img/beads.webp', import.meta.url).href,
   K: new URL('./img/okra.webp', import.meta.url).href,
-  // Card royals: gold-rimmed enamel letters (purple Q, green J, gold 10)
-  // draped in Carnival beads, rendered in 3D by tools/royals/render.html.
+  // Card royals: worn New Orleans street tiles with the letter pressed in, a
+  // purple (Q), green (J) or gold (10) tile band and a raised gold rim.
+  // Rendered in Blender by tools/royals/royal_tile.py.
   Q: new URL('./img/royal-q.webp', import.meta.url).href,
   J: new URL('./img/royal-j.webp', import.meta.url).href,
   T: new URL('./img/royal-10.webp', import.meta.url).href,

@@ -22,7 +22,7 @@ def bg(seed):
     im=ImageChops.add(im,spark); im=ImageChops.add(im,glow)
     return im
 for i,s in enumerate('QJT'):
-    fg=Image.open(f'{RAW}/raw-{s}.png').convert('RGBA')
+    fg=Image.open(f'{RAW}/raw-{s}.png').convert('RGBA').resize((S,S),Image.LANCZOS)
     base=bg(i+5).convert('RGBA')
     a=fg.split()[3]
     halo=a.resize((S//4,S//4)).filter(ImageFilter.GaussianBlur(10)).resize((S,S))

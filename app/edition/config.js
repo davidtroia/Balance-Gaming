@@ -13,7 +13,7 @@ export const STORE = {
   walletUrl: 'https://mgm-wallet.troiadavid.workers.dev',
   // RevenueCat public SDK keys (Project settings > API keys). These are meant
   // to ship inside the app; the secret key only goes on the server.
-  revenueCat: { ios: '', android: '' },
+  revenueCat: { ios: 'appl_qnFTPjchHeCCYChSQhyoOHHpeSV', android: '' },
   // Sign in with Google on Android ("Save my coins"): the Web client id from
   // Google Cloud console > APIs & Services > Credentials. iPhone uses Sign in
   // with Apple and needs no id here.

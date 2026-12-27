@@ -27,6 +27,7 @@ fs.cpSync(path.join(root, 'app', 'server', 'wallet'), path.join(out, 'app', 'ser
 fs.mkdirSync(path.join(out, 'app', 'edition'), { recursive: true });
 fs.copyFileSync(path.join(ed, 'config.js'), path.join(out, 'app', 'edition', 'config.js'));
 fs.cpSync(path.join(ed, 'legal'), path.join(out, 'legal'), { recursive: true });
+fs.cpSync(path.join(ed, 'packs'), path.join(out, 'demo', 'packs'), { recursive: true });
 if (target === 'telegram') {
   for (const cfg of [path.join(out, 'demo', 'config.js'), path.join(out, 'app', 'edition', 'config.js')]) {
     fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace('enabled: true,', 'enabled: false,'));

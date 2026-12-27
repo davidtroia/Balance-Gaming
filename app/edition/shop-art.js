@@ -1,9 +1,6 @@
-// Drawings for the Coin Shop: one small engraved-style picture per coin pack,
-// wrought-iron corner scrolls for the cards and the shared colour defs.
-// Hand-built SVG (no image files), so they stay sharp on every screen and add
-// almost nothing to the download. Each picture matches its pack's name:
-// a bead strand, a doubloon pouch, a krewe chest, a parade float, a king cake
-// and a royal crown.
+// Pictures for the Coin Shop: 3D renders for the four launch packs, SVG
+// drawings for the two packs not on sale yet (king cake, crown), wrought-iron
+// corner scrolls for the cards and the shared colour defs.
 
 const INK = '#2a1200';
 const line = `stroke="${INK}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"`;
@@ -34,66 +31,6 @@ const coin = (x, y, r) => {
 };
 const svg = (body) => `<svg class="ed-pack-pic" viewBox="0 0 96 72" aria-hidden="true">${body}</svg>`;
 
-// Starter Beads: a strand of throw beads with a doubloon medallion.
-function beads() {
-  const fills = ['url(#sgBeadP)', 'url(#sgBeadG)', 'url(#sgBeadY)'];
-  let b = `<path d="M10 14C20 66 76 66 86 14" fill="none" stroke="#3a2000" stroke-width="1.2" opacity=".6"/>`;
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16;
-    const x = 10 + 76 * t + (t < .5 ? 6 : -6) * Math.sin(Math.PI * t) * 0.6;
-    const y = 14 + 40 * Math.sin(Math.PI * t);
-    if (Math.abs(t - 0.5) < 0.05) continue;
-    b += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.4" fill="${fills[i % 3]}" stroke="${INK}" stroke-width=".9"/>`;
-  }
-  return svg(b + `<path d="M48 52v3" ${line}/>` + coin(48, 61, 9));
-}
-
-// Doubloon Pouch: a velvet drawstring bag with doubloons spilling out.
-function pouch() {
-  return svg(
-    `<path d="M37 26C23 35 19 57 33 64h30c14-7 10-29-4-38z" fill="url(#sgPurple)" ${line}/>` +
-    `<path d="M33 30c-6 8-8 20-4 28" fill="none" stroke="#e4c8ff" stroke-width="1.3" opacity=".55"/>` +
-    `<path d="M38 26c-6-4-6-12 0-14 3 3 5 3 10 1 5 2 7 2 10-1 6 2 6 10 0 14z" fill="url(#sgPurple)" ${line}/>` +
-    `<path d="M36 26.5c8 2.5 16 2.5 24 0" fill="none" stroke="url(#sgGold)" stroke-width="3.2"/>` +
-    `<path d="M57 27c5 4 6 9 3 13" fill="none" stroke="#d9a232" stroke-width="1.6"/><circle cx="60" cy="41" r="2" fill="url(#sgGold)" ${line}/>` +
-    `<path d="${FLEUR}" transform="translate(37.5 36) scale(.9)" fill="url(#sgGold)" stroke="${INK}" stroke-width=".5"/>` +
-    coin(70, 60, 7.5) + coin(82, 64, 6) + coin(16, 63, 6),
-  );
-}
-
-// Krewe Chest: an open treasure chest heaped with doubloons.
-function chest() {
-  return svg(
-    `<path d="M22 30l6-16h40l6 16z" fill="url(#sgWood)" ${line}/>` +
-    `<path d="M30 15h36" stroke="#d9a232" stroke-width="2.2"/>` +
-    coin(32, 33, 7) + coin(44, 29, 7.5) + coin(57, 30, 7) + coin(66, 34, 6.5) + coin(38, 36, 6) + coin(51, 35, 6.5) +
-    `<rect x="20" y="38" width="56" height="26" rx="2" fill="url(#sgWood)" ${line}/>` +
-    `<path d="M22 45h52M22 57h52" stroke="#3a1a06" stroke-width=".8" opacity=".6"/>` +
-    `<rect x="27" y="38" width="5" height="26" fill="url(#sgGold)" ${line}/><rect x="64" y="38" width="5" height="26" fill="url(#sgGold)" ${line}/>` +
-    `<rect x="19" y="37" width="58" height="4.5" rx="1" fill="url(#sgGold)" ${line}/>` +
-    `<path d="M42 44h12v10c0 3-3 5-6 6-3-1-6-3-6-6z" fill="url(#sgGold)" ${line}/>` +
-    `<circle cx="48" cy="49" r="1.6" fill="${INK}"/><path d="M48 50v4" stroke="${INK}" stroke-width="1.4"/>`,
-  );
-}
-
-// Parade Float: a decorated float carrying a giant gold fleur-de-lis.
-function float() {
-  const flags = ['#8e3fd6', '#22b350', '#f3c63e'];
-  let f = `<path d="M6 10c14 8 70 8 84 0" fill="none" stroke="#3a2000" stroke-width=".9"/>`;
-  for (let i = 0; i < 9; i++) {
-    const x = 10 + i * 9.5; const y = 11.8 + 5.4 * Math.sin(Math.PI * (x - 6) / 84);
-    f += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l3.6 7 3.6-7z" fill="${flags[i % 3]}" stroke="${INK}" stroke-width=".6"/>`;
-  }
-  f += `<path d="${FLEUR}" transform="translate(7 -6) scale(3.4)" fill="url(#sgGold)" stroke="${INK}" stroke-width=".42"/>`;
-  f += `<rect x="12" y="48" width="72" height="8" rx="2" fill="url(#sgGreen)" ${line}/>`;
-  let skirt = 'M12 56';
-  for (let i = 0; i < 9; i++) skirt += `q4 7 8 0`;
-  f += `<path d="${skirt}z" fill="url(#sgPurple)" ${line}/>`;
-  f += `<path d="M12 48h72" stroke="url(#sgGold)" stroke-width="2.6"/>`;
-  for (let i = 0; i < 6; i++) f += `<circle cx="${18 + i * 12}" cy="52" r="1.6" fill="url(#sgBeadY)"/>`;
-  return svg(f);
-}
-
 // King Cake Vault: a braided king cake in purple, green and gold sugar.
 function kingCake() {
   return svg(
@@ -121,8 +58,21 @@ function crown() {
   );
 }
 
-// One drawing per pack, in the order of PACKS in config.js.
-export const PACK_ART = [beads, pouch, chest, float, kingCake, crown].map((f) => f());
+// Rendered 3D pictures for the four launch packs (David's reference art,
+// cut out of its backdrop at one shared scale, so the piles grow pack by pack).
+const photo = (name, alt) =>
+  `<img class="ed-pack-pic ed-pack-photo" src="${new URL(`./packs/pack-${name}.webp`, import.meta.url).href}" alt="${alt}" width="480" height="480" decoding="async">`;
+
+// One picture per pack, in the order of PACKS in config.js. The last two
+// packs are not on sale yet and keep their drawings until they get 3D art.
+export const PACK_ART = [
+  photo('starter', 'Three gold doubloons wrapped in Mardi Gras beads'),
+  photo('pouch', 'A stack of six gold doubloons draped in beads'),
+  photo('chest', 'An open gold chest overflowing with doubloons and beads'),
+  photo('float', 'A tall tower of gold doubloons piled with beads'),
+  kingCake(),
+  crown(),
+];
 
 // A wrought-iron corner scroll, like the balcony railings in the Quarter.
 // The card places four of them, turned to each corner.

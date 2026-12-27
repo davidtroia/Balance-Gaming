@@ -162,6 +162,7 @@ body.fitted .ed-bonus { min-width: 96px; padding: 0 10px; font-size: 12px; }
 .ed-iron.tl { top: 6px; left: 6px; } .ed-iron.tr { top: 6px; right: 6px; rotate: 90deg; }
 .ed-iron.br { bottom: 6px; right: 6px; rotate: 180deg; } .ed-iron.bl { bottom: 6px; left: 6px; rotate: 270deg; }
 .ed-pack-pic { width: 84%; max-width: 132px; height: auto; margin: 2px 0 2px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .55)); }
+.ed-pack-photo { width: 96%; max-width: 150px; aspect-ratio: 1; margin: -6px 0 -2px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)) drop-shadow(0 0 14px rgba(240, 194, 74, .18)); }
 .ed-sign { display: inline-block; padding: 3px 7px 2px; rotate: var(--tilt, 0deg); font: 400 11.5px/1.15 'MayhemStreetWeathered', var(--show); letter-spacing: .09em; color: var(--cobalt);
   background: linear-gradient(180deg, #faf7ee, #e9e3d3); border-radius: 2px;
   box-shadow: inset 0 0 0 1.5px var(--cobalt), inset 0 0 0 3px #f3efe4, inset 0 0 0 3.8px var(--pin), 0 1px 0 #8b877d, 0 2px 3px rgba(0, 0, 0, .5); }

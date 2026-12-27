@@ -1,0 +1,24 @@
+/* Gold bead UI kit (David's art, 2026-12-27): bead-and-fleur frames for the
+   top bar, jackpot plaques, message banner, control panel, sound/info keys and
+   the store edition's sheets. Loaded after style.css and edition.css. */
+.ed-pill, .ed-btn, .jp { border-style: solid !important; background: none !important; box-shadow: none !important; }
+.ed-pill { height: 46px; border-width: 14px 25px !important; border-image: url(kit/btn_secondary.webp) 32% 21% fill / 14px 25px stretch !important; padding: 0 !important; color: #ffe08a !important; text-shadow: 0 1px 2px #000; }
+.ed-pill:active { border-image-source: url(kit/btn_pressed.webp) !important; transform: translateY(2px); }
+.ed-get { border-image-source: url(kit/btn_hover.webp) !important; color: #fff3c4 !important; }
+.ed-menu { width: 50px !important; height: 50px; border: 0 !important; border-image: none !important; background: url(kit/btn_round.webp) center/contain no-repeat !important; color: #ffe08a !important; }
+.ed-bonus.ready { animation: none; filter: drop-shadow(0 0 8px rgba(91,226,127,.75)); }
+.ladder { border: 0 !important; background: none !important; box-shadow: none !important; padding-top: 24px !important; }
+.ladder::before { top: -4px !important; height: 22px !important; left: 6px !important; right: 6px !important; background: none !important; border-style: solid; border-width: 0 13px; border-image: url(kit/bar.webp) 0 4% fill / 0 13px round; }
+.jp { border-width: 13px 22px !important; border-image: url(kit/btn_secondary.webp) 32% 21% fill / 13px 22px !important; padding: 0 !important; justify-items: center !important; min-height: 44px; }
+.jp.grand { border-image-source: url(kit/btn_hover.webp) !important; }
+.jp::after { display: none; }
+.led { background: none !important; border: solid; border-width: 15px 40px; border-image: url(kit/banner.webp) 42% 15% fill / 15px 40px; box-shadow: none; height: 50px; }
+.controls { background: none !important; box-shadow: none !important; border: solid 2px !important; border-image: url(kit/panel_main.webp) 26% 17% fill / 38px 42px !important; padding: 20px 22px !important; }
+.controls::before, .controls::after { display: none; }
+.cap.hex { width: 52px; height: 52px; --shape: none; }
+.cap.hex::before, .cap.hex::after { display: none; }
+.cap.hex .face { clip-path: none; inset: 0; background: url(kit/btn_round.webp) center/contain no-repeat !important; display: grid; place-items: center; color: #ffe08a; font-size: 20px; }
+.ed-sheet { background: none !important; border: solid 2px !important; border-image: url(kit/panel_main.webp) 26% 17% fill / 60px 64px !important; box-shadow: none !important; padding: 44px 40px 54px !important; }
+.ed-days li { border: solid 2px !important; border-image: url(kit/panel_tall.webp) 12% 22% fill / 9px 8px !important; background: none !important; padding: 7px 0 !important; font-size: 8.5px !important; }
+.ed-days li.now { filter: drop-shadow(0 0 8px rgba(240,194,74,.9)); }
+.ed-btn.gold, .ed-btn { border-width: 18px 32px !important; border-image: url(kit/btn_hover.webp) 32% 21% fill / 18px 32px !important; color: #ffe08a !important; font-size: 18px !important; text-shadow: 0 1px 3px #000; padding: 4px 0 !important; }

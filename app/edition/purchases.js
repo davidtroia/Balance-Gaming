@@ -17,21 +17,63 @@ const platform = () => window.Capacitor?.getPlatform?.();
 const RC = () => window.Capacitor?.Plugins?.Purchases;
 
 let ready = false;
+let state = 'off'; // off | loading | failed | ready
+let configured = false;
 const products = {}; // product id -> RevenueCat store product
 export const available = () => ready;
+// 'failed' means the App Store did not answer for the coin packs on a phone
+// where they should be on sale (as opposed to a build with no store at all).
+export const loadState = () => state;
 export const priceOf = (pack) => products[pack.id]?.priceString || `$${pack.usd.toFixed(2)}`;
 
 export async function init(playerId) {
-  if (Cloud.mode === 'dev') { ready = true; return; }
+  if (Cloud.mode === 'dev') { ready = true; state = 'ready'; return; }
   if (!native() || Cloud.mode !== 'remote' || !RC()) return;
   const apiKey = platform() === 'ios' ? STORE.revenueCat.ios : STORE.revenueCat.android;
   if (!apiKey) return;
   // The wallet's player id is the RevenueCat app user id, so every purchase
   // is recorded against the wallet that should receive the coins.
   await RC().configure({ apiKey, appUserID: playerId });
-  const { products: list } = await RC().getProducts({ productIdentifiers: SHOP_PACKS.map((p) => p.id), type: 'NON_SUBSCRIPTION' });
-  for (const p of list) products[p.identifier] = p;
-  ready = list.length > 0;
+  configured = true;
+  await loadProducts();
+}
+
+// Asks the store for the coin packs. Called at start and again whenever the
+// shop opens while they are missing, so a store hiccup at launch heals itself.
+export async function loadProducts() {
+  if (!configured || state === 'loading') return;
+  state = 'loading';
+  try {
+    const { products: list } = await RC().getProducts({ productIdentifiers: SHOP_PACKS.map((p) => p.id), type: 'NON_SUBSCRIPTION' });
+    for (const p of list) products[p.identifier] = p;
+    ready = Object.keys(products).length > 0;
+    state = ready ? 'ready' : 'failed';
+    const missing = SHOP_PACKS.filter((p) => !products[p.id]).map((p) => p.id);
+    if (missing.length) report('products_missing', { product: missing.join(','), message: `${list.length} of ${SHOP_PACKS.length} packs loaded` });
+  } catch (e) {
+    state = ready ? 'ready' : 'failed';
+    report('products_error', storeError(e));
+  }
+}
+
+// The raw store error, for the server log.
+function storeError(e) {
+  return {
+    code: e?.code, message: e?.message,
+    underlying: [e?.underlyingErrorMessage, e?.readableErrorCode, e?.userCancelled ? 'userCancelled' : ''].filter(Boolean).join(' | '),
+  };
+}
+
+function osVersion() {
+  const m = navigator.userAgent.match(/OS (\d+)[_.](\d+)/);
+  return `${platform() || 'web'} ${m ? `${m[1]}.${m[2]}` : navigator.userAgent.slice(0, 120)}`;
+}
+
+// Sends a store problem to the wallet server's log (never blocks the player).
+function report(kind, data) {
+  const entry = { kind, os: osVersion(), ...data };
+  console.warn('[coin shop]', JSON.stringify(entry));
+  Cloud.diag(entry).catch(() => {});
 }
 
 // After signing in moves this phone to another wallet.
@@ -48,10 +90,17 @@ export async function buy(pack) {
   try {
     await RC().purchaseStoreProduct({ product });
   } catch (e) {
-    if (e?.userCancelled || e?.code === '1' || e?.code === 1) return { cancelled: true };
+    // Every store error is logged with its raw code: some iOS 27 TestFlight
+    // builds have reported a failed first purchase as a cancel.
+    if (e?.userCancelled || e?.code === '1' || e?.code === 1) {
+      report('purchase_cancelled', { product: pack.id, ...storeError(e) });
+      return { cancelled: true };
+    }
+    report('purchase_error', { product: pack.id, ...storeError(e) });
     // Payment pending (Ask to Buy, slow card): coins arrive through the webhook.
     if (e?.code === '20' || e?.code === 20) throw new Cloud.WalletError('pending', 'Your purchase is waiting for approval. Your coins will arrive as soon as it goes through.');
-    throw new Cloud.WalletError('store', e?.message || 'The purchase did not go through. You have not been charged.');
+    const code = e?.code !== undefined && e?.code !== null ? ` (store code ${e.code})` : '';
+    throw new Cloud.WalletError('store', `The App Store could not complete the purchase. If you were charged, your coins will show up here shortly; otherwise please try again in a few minutes.${code}`);
   }
   return syncWithRetry();
 }

@@ -103,6 +103,7 @@ export const setLimit = (usd) => request('limit', { usd });
 export const takeBreak = (days) => request('break', { days });
 export const canBuy = (product) => request('purchase/check', { product });
 export const sync = () => request('purchase/sync', {});
+export const diag = (report) => request('diag', report);
 export const devPurchase = (product) => request('dev/purchase', { product });
 
 // Saves the wallet to an Apple or Google account. If that account already has

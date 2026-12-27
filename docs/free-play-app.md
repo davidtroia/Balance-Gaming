@@ -46,9 +46,19 @@ Regenerate icons and splash screens from David's master art with `python3 tools/
 
 ## iOS
 
-- No Mac is needed. Use a cloud builder such as Codemagic: add the repo, run `npm install && npm run build && npx cap add ios && npx cap sync ios` in `app/`, then build and upload to App Store Connect.
-- Use `app/store-assets/ios-icon-1024.png` as the App Store icon.
-- The iOS project has not been generated or built yet. After `npx cap add ios`, add the **Sign in with Apple** and **In-App Purchase** capabilities to the App target (Codemagic: an entitlements file with `com.apple.developer.applesignin` = `Default`).
+The Xcode project is in `app/ios/App` and uses Swift Package Manager, so only Xcode is needed (no CocoaPods). It is already set up with the App Store icon, iPhone only, the Sign in with Apple entitlement, and the "no special encryption" export answer. In-App Purchase needs no entitlement. CI compiles it for the simulator (`.github/workflows/ios.yml`).
+
+On the Mac, the first time (and after any web change):
+
+```
+cd app && npm install && npm run build && npx cap sync ios && npx cap open ios
+```
+
+In Xcode: select the **App** target › Signing & Capabilities › Team = Balance Digital LLC (Xcode registers Sign in with Apple on the App ID). Plug in the iPhone, pick it as the run destination, press Run. The first time, the iPhone asks to turn on Developer Mode (Settings › Privacy & Security) and to trust the developer.
+
+Sandbox purchases: on the iPhone, Settings › Developer › Sandbox Apple Account, sign in with the sandbox tester from App Store Connect. Builds run from Xcode always buy in sandbox (no charge).
+
+For TestFlight / the App Store: Product › Archive, then Distribute App › App Store Connect.
 
 ## Telegram Mini App
 

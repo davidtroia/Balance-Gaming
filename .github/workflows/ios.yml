@@ -1,0 +1,40 @@
+name: iOS build check
+
+# Compiles the iPhone app for the simulator (no signing) so a broken iOS build
+# shows up here, not on David's Mac. macOS runners cost 10x Linux minutes on a
+# private repo, so this runs only when the iOS project or its plugins change,
+# or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/ios/**'
+      - 'app/package.json'
+      - 'app/package-lock.json'
+      - 'app/capacitor.config.json'
+      - '.github/workflows/ios.yml'
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - run: npm run build
+        working-directory: app
+      - run: npx cap sync ios
+        working-directory: app
+      - name: Build for the iOS simulator
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}

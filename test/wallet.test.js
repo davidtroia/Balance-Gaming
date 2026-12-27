@@ -191,3 +191,22 @@ test('dev test store and dev sign-in are off unless DEV is set', async () => {
   assert.equal((await api('dev/purchase', { product: PACKS[0].id }, t)).status, 404);
   assert.equal((await api('link', { provider: 'dev', idToken: 'abc-123' }, t)).status, 400);
 });
+
+test('store problem reports are logged for a signed-in player only, trimmed', async () => {
+  const api = client(memoryDeps());
+  const t = await newPlayer(api);
+  const logged = [];
+  const orig = console.log;
+  console.log = (line) => logged.push(line);
+  try {
+    assert.equal((await api('diag', { kind: 'purchase_cancelled', code: '1', os: 'ios 27.0' })).status, 401);
+    const r = await api('diag', { kind: 'purchase_error', product: PACKS[0].id, code: 2, message: 'x'.repeat(1000), os: 'ios 27.0' }, t);
+    assert.equal(r.body.ok, true);
+  } finally { console.log = orig; }
+  assert.equal(logged.length, 1);
+  const entry = JSON.parse(logged[0]);
+  assert.equal(entry.diag, 'purchase_error');
+  assert.equal(entry.code, '2');
+  assert.equal(entry.os, 'ios 27.0');
+  assert.equal(entry.message.length, 300);
+});

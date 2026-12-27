@@ -4,6 +4,11 @@ name = "mgm-wallet"
 main = "wallet/worker.js"
 compatibility_date = "2026-12-01"
 
+# Worker logs (Cloudflare dashboard > mgm-wallet > Logs). The app's store
+# problem reports (/v1/diag) land here.
+[observability]
+enabled = true
+
 [[durable_objects.bindings]]
 name = "WALLETS"
 class_name = "PlayerWallet"

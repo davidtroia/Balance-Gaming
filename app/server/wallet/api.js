@@ -18,6 +18,7 @@
 //   POST /v1/purchase/sync       ask RevenueCat for new store transactions and credit them
 //   POST /v1/link    {provider, idToken}  save the wallet to Sign in with Apple / Google
 //   POST /v1/delete              delete my data
+//   POST /v1/diag                app-reported store problems, written to the Worker logs
 //   POST /v1/revenuecat          RevenueCat webhook (purchases and refunds)
 //   POST /v1/dev/purchase {product}  test store, only when env.DEV is "1"
 
@@ -194,6 +195,17 @@ export async function handle(request, env, deps) {
         const r = await call(deps, id, 'credit', null, { txs });
         const fresh = r.done.filter((d) => d.credited).map(({ coins, name }) => ({ coins, name }));
         return json({ credited: fresh, wallet: r.wallet });
+      }
+      case '/v1/diag': {
+        // Store problems reported by the app (failed or cancelled purchases,
+        // coin packs that would not load), kept in the Worker logs so a
+        // failed test on a phone can be read afterwards.
+        await as('view');
+        const clip = (v) => (v === undefined || v === null ? undefined : String(v).slice(0, 300));
+        const d = body && typeof body === 'object' ? body : {};
+        const entry = { diag: clip(d.kind), player: id, product: clip(d.product), code: clip(d.code), message: clip(d.message), underlying: clip(d.underlying), os: clip(d.os), app: clip(d.app) };
+        console.log(JSON.stringify(entry));
+        return json({ ok: true });
       }
       case '/v1/dev/purchase': {
         if (env.DEV !== '1') return fail('not_found', 'Not found.', 404);

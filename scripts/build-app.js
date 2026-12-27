@@ -19,7 +19,7 @@ fs.cpSync(path.join(root, 'demo'), path.join(out, 'demo'), { recursive: true });
 fs.cpSync(path.join(root, 'engine'), path.join(out, 'engine'), { recursive: true });
 // Store edition of the coin economy, plus its styles and legal pages.
 const ed = path.join(root, 'app', 'edition');
-for (const f of ['edition.js', 'config.js', 'cloud.js', 'purchases.js', 'edition.css']) fs.copyFileSync(path.join(ed, f), path.join(out, 'demo', f));
+for (const f of ['edition.js', 'config.js', 'cloud.js', 'purchases.js', 'shop-art.js', 'edition.css']) fs.copyFileSync(path.join(ed, f), path.join(out, 'demo', f));
 // The wallet rules, so the game can run them on the device when there is no
 // wallet server (Telegram, or before the server is deployed). Same layout as
 // the repo so their relative imports of engine/ and app/edition/config.js work.

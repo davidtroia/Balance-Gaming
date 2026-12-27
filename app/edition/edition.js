@@ -1,3 +1,4 @@
+import { PACK_ART, SHOP_DEFS, IRON_CORNER } from './shop-art.js';
 // Store-app edition of Mardi Gras Mayhem: the cloud coin wallet, free bonuses,
 // the Coin Shop, Save my coins (Sign in with Apple / Google), an 18+ gate and
 // responsible-play tools. scripts/build-app.js copies this folder over
@@ -69,8 +70,9 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="ed-net" id="edNet" role="status" aria-live="polite" hidden></div>
 
   <dialog class="ed-sheet" id="edStore" aria-labelledby="edStoreTitle">
-    <header><h2 id="edStoreTitle">Coin Shop</h2><form method="dialog"><button class="ed-x" aria-label="Close">×</button></form></header>
+    ${SHOP_DEFS}<header><h2 id="edStoreTitle" class="tiles" data-tiles="COIN SHOP">Coin Shop</h2><form method="dialog"><button class="ed-x" aria-label="Close">×</button></form></header>
     <p class="ed-status" id="edStoreStatus" hidden></p>
+    <div class="ed-swag" aria-hidden="true"></div>
     <div class="ed-packs" id="edPacks"></div>
     <p class="ed-fine" id="edSpend"></p>
     <p class="ed-fine">Coins are for entertainment only. They have no cash value, cannot be redeemed, transferred or sold, and purchases are final except where the law requires a refund. <a href="#" data-legal="terms">Terms</a></p>
@@ -300,10 +302,11 @@ function openStore() {
   $('edPacks').innerHTML = PACKS.map((p, i) => `
     <button class="ed-pack${p.tag ? ' tagged' : ''}" data-pack="${i}" ${status || buying ? 'disabled' : ''}>
       ${p.tag ? `<i class="ed-tag">${esc(p.tag)}</i>` : ''}
-      <span class="ed-pack-art">${coinSvg.repeat(Math.min(3, 1 + Math.floor(i / 2)))}</span>
-      <span class="ed-pack-name">${esc(p.name)}</span>
-      <b class="ed-pack-coins">${fmt(p.coins)}</b>
-      ${p.bonus ? `<span class="ed-pack-bonus">+${p.bonus}% more coins</span>` : '<span class="ed-pack-bonus">&nbsp;</span>'}
+      ${['tl', 'tr', 'br', 'bl'].map((c) => IRON_CORNER.replace('class="ed-iron"', `class="ed-iron ${c}"`)).join('')}
+      ${PACK_ART[i] || ''}
+      <span class="ed-sign" style="--tilt:${[-0.8, 0.6, -0.4, 0.9, -0.6, 0.5][i % 6]}deg">${esc(p.name)}</span>
+      <b class="ed-pack-coins">${coinSvg}${fmt(p.coins)}</b>
+      ${p.bonus ? `<span class="ed-pack-bonus">+${p.bonus}% extra</span>` : '<span class="ed-pack-bonus none">&nbsp;</span>'}
       <span class="ed-price">${esc(IAP.priceOf(p))}</span>
     </button>`).join('');
   $('edSpend').textContent = W ? `This month: $${W.spentThisMonth.toFixed(2)} of your $${W.limit.usd} limit. Change it in Settings.` : '';

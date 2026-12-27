@@ -1,6 +1,6 @@
 # Mardi Gras Mayhem free-play app
 
-The same game and math as the demo, packaged for the App Store, Google Play and Telegram. It is free to play with play credits only. There is no cash-out, no prizes and no way to buy credits in this edition.
+The same game and math as the demo, packaged for the App Store, Google Play and Telegram. It is free to play with coins. Players can buy coin packs through Apple and Google in-app purchase. Coins can never be cashed out, redeemed, traded or sent to another player, and there are no prizes.
 
 ## What differs from the demo
 
@@ -8,9 +8,23 @@ The same game and math as the demo, packaged for the App Store, Google Play and 
 
 - The "Sales demo" replay buttons are removed.
 - `?seed=` replays are ignored, so every round uses the secure RNG.
-- The notice and start screen say plainly that it is free-to-play, 18+, with no cash value and no real-money gambling.
+- `app/edition/` replaces `demo/edition.js`: the coin economy below.
+- The notice and start screen say plainly that it is for entertainment, 18+, with no cash value and no real-money gambling. The player guide drops the return-to-player figure.
 
 The engine, RTP (96.25%), art and audio are untouched.
+
+## Coins and the Coin Shop (`app/edition/`, `app/server/`)
+
+- **Cloud wallet.** Coins live on a Cloudflare Worker (`app/server/wallet/`), one Durable Object per player. Spins are played on the server with the game engine and a crypto RNG; the app only animates the result. Bonuses are timed on the server. So clearing the app or changing the phone's clock cannot make coins, and paid coins are never kept only on the phone. One coin is one hundredth of a demo credit, so bets run 20 to 50,000 coins and the paytable and RTP are unchanged.
+- **Free coins.** 1,000,000 welcome coins, a 50,000-coin free bonus every 3 hours, and a 7-day daily streak (100,000 to 500,000). When a player runs out, the "Out of coins" sheet offers the free bonus, a lower bet, or the shop.
+- **Coin Shop.** Six consumable packs from $0.99 to $49.99 (`app/edition/config.js`), bought through RevenueCat (StoreKit on iPhone, Play Billing on Android). The server credits a pack only after RevenueCat confirms the transaction, once per transaction (app sync plus webhook backup), and takes the coins back if the store refunds it.
+- **Save my coins.** Sign in with Apple (iPhone) or Google (Android) links the wallet to that account, so a new phone gets the same coins back. Coins bought on the new phone before signing in are carried over. Only the account number is kept.
+- **Washington block and server switches.** The server checks the player's state from the IP address before every purchase (Washington blocked) and fails closed when the location is unknown. Worker variables `STORE_ON` and `BLOCKED_REGIONS` change this with no app update.
+- **Player protection, kept on the server:** 18+ confirmation, monthly spending limit on by default ($100, lowering is instant, raising waits 24 hours), take a break (locks the shop for 1, 7 or 30 days), purchase history, 1-800-GAMBLER link, and **delete my data** (erases the server record).
+- **Without a server** (`STORE.walletUrl` empty, and the Telegram build) the same wallet rules run inside the page and save on the device, with no Coin Shop.
+- **Legal pages** in `app/edition/legal/`: Terms of Service, Privacy Policy (updated for the cloud wallet, RevenueCat and Save my coins), Responsible Play. Host copies on the website for the store listing URLs.
+- **Test in a browser:** `npm run demo` from the repo root (it includes an in-memory wallet with a test store that charges nothing), `npm run build` in `app/`, then open `/app/www/demo/index.html?teststore=1`. Add `&region=WA` to see the Washington block. Test sign-in asks for any name.
+- **Setup steps** for App Store Connect, RevenueCat, Cloudflare and sandbox testing: [coin-sales-setup.md](coin-sales-setup.md).
 
 ## Build it
 
@@ -34,7 +48,7 @@ Regenerate icons and splash screens from David's master art with `python3 tools/
 
 - No Mac is needed. Use a cloud builder such as Codemagic: add the repo, run `npm install && npm run build && npx cap add ios && npx cap sync ios` in `app/`, then build and upload to App Store Connect.
 - Use `app/store-assets/ios-icon-1024.png` as the App Store icon.
-- The iOS project has not been generated or built yet.
+- The iOS project has not been generated or built yet. After `npx cap add ios`, add the **Sign in with Apple** and **In-App Purchase** capabilities to the App target (Codemagic: an entitlements file with `com.apple.developer.applesignin` = `Default`).
 
 ## Telegram Mini App
 
@@ -49,8 +63,8 @@ Keep it free-to-play on Telegram too. Do not add real-money play or crypto prize
 - **Title check.** Run a real trademark search on "Mardi Gras Mayhem" first. A casino promotion has used that exact name and other Mardi Gras marks are registered in gaming classes (see the compliance notes). Renaming after launch is costly.
 - **Accounts.** Apple Developer Program ($99/year) and Google Play Console ($25 once), both as Balance Digital LLC (organization accounts need a free D-U-N-S number).
 - **Age rating.** Answer the store questionnaires honestly: simulated gambling, frequent. Expect an 18+ rating on both stores, and do not target children.
-- **Policies.** Both stores need a privacy policy URL. The game stores nothing off the device and has no ads, analytics or accounts today, which keeps the privacy labels simple.
+- **Policies.** Both stores need a privacy policy URL. No ads or analytics. Privacy labels: Purchases (purchase history) and User ID (random player number; Apple/Google account number if the player saves coins), linked to the user, used for app functionality only, not for tracking; Other Usage Data (spin totals) for app functionality; coarse location from IP for the region check, not stored.
 - **Store text.** Say "free to play, no real-money gambling, no prizes" and never imply winnings here predict winnings elsewhere.
-- **Coin sales.** Not included. Selling credits has class-action risk in some states, so get an attorney's sign-off before adding it.
+- **Coin sales.** Included, with Washington blocked on the wallet server. Washington's Attorney General sued Playtika and Aristocrat in February 2026 over coin sales; keep `US-WA` in `BLOCKED_REGIONS`. David chose standard Terms and Privacy templates without attorney review (December 2026).
 - **Music rights.** Confirm the Suno commercial rights for each track, as flagged in the compliance check.
 - **Screenshots.** Phone portrait and landscape screenshots from the finished build, plus the 512px Play icon in `app/store-assets/`.

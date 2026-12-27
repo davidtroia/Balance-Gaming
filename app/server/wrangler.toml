@@ -1,0 +1,31 @@
+# Cloud coin wallet + Coin Shop region check for Mardi Gras Mayhem.
+# Deploy from this folder: npx wrangler deploy   (see docs/coin-sales-setup.md)
+name = "mgm-wallet"
+main = "wallet/worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "WALLETS"
+class_name = "PlayerWallet"
+
+[[durable_objects.bindings]]
+name = "IDENTITIES"
+class_name = "Identity"
+
+# SQLite-backed Durable Objects work on the Workers free plan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlayerWallet", "Identity"]
+
+[vars]
+# "false" closes the Coin Shop everywhere at once (no app update needed).
+STORE_ON = "true"
+# Country or country-state codes where coin packs are not sold.
+BLOCKED_REGIONS = "US-WA"
+APPLE_AUDIENCE = "com.balancedigital.mardigrasmayhem"
+# Google sign-in web client id (Android), from Google Cloud console.
+GOOGLE_CLIENT_IDS = ""
+
+# Secrets (set with `npx wrangler secret put NAME`, never commit them):
+#   RC_SECRET_KEY    RevenueCat secret API key (sk_...)
+#   RC_WEBHOOK_AUTH  the Authorization header value you type into RevenueCat's webhook settings

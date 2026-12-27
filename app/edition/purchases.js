@@ -9,7 +9,7 @@
 // In a desktop browser with ?teststore=1 a test store charges nothing and goes
 // through the dev wallet in scripts/serve.js.
 
-import { STORE, PACKS } from './config.js';
+import { STORE, SHOP_PACKS } from './config.js';
 import * as Cloud from './cloud.js';
 
 const native = () => !!window.Capacitor?.isNativePlatform?.();
@@ -29,7 +29,7 @@ export async function init(playerId) {
   // The wallet's player id is the RevenueCat app user id, so every purchase
   // is recorded against the wallet that should receive the coins.
   await RC().configure({ apiKey, appUserID: playerId });
-  const { products: list } = await RC().getProducts({ productIdentifiers: PACKS.map((p) => p.id), type: 'NON_SUBSCRIPTION' });
+  const { products: list } = await RC().getProducts({ productIdentifiers: SHOP_PACKS.map((p) => p.id), type: 'NON_SUBSCRIPTION' });
   for (const p of list) products[p.identifier] = p;
   ready = list.length > 0;
 }

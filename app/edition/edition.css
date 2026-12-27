@@ -66,7 +66,9 @@
 .ed-status { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: rgba(240, 194, 74, .12); border: 1px solid rgba(240, 194, 74, .5); font-size: 14px; line-height: 1.45; }
 
 .ed-packs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-@media (min-width: 520px) { .ed-packs { grid-template-columns: repeat(3, 1fr); } }
+/* Three across on wide screens only when there are more than four packs;
+   four packs read best as an even two-by-two. */
+@media (min-width: 520px) { .ed-packs:has(> :nth-child(5)) { grid-template-columns: repeat(3, 1fr); } }
 .ed-pack {
   position: relative; display: grid; justify-items: center; gap: 2px; padding: 16px 8px 10px; border-radius: 14px; cursor: pointer; color: var(--ink);
   background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(180, 107, 255, .35), transparent 70%), linear-gradient(180deg, #3c0f78, #22064a);

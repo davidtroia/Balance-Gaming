@@ -26,8 +26,10 @@ How the pieces fit, and what has to be set up outside the code before coin packs
 | Doubloon Pouch | `com.balancedigital.mardigrasmayhem.coins.pouch` | $1.99 | 220,000 |
 | Krewe Chest | `com.balancedigital.mardigrasmayhem.coins.chest` | $4.99 | 600,000 |
 | Parade Float | `com.balancedigital.mardigrasmayhem.coins.float` | $9.99 | 1,300,000 |
-| King Cake Vault | `com.balancedigital.mardigrasmayhem.coins.vault` | $19.99 | 2,800,000 |
-| Royal Court | `com.balancedigital.mardigrasmayhem.coins.court` | $49.99 | 7,500,000 |
+| King Cake Vault | `com.balancedigital.mardigrasmayhem.coins.vault` | $19.99 | 2,800,000 (not at launch) |
+| Royal Court | `com.balancedigital.mardigrasmayhem.coins.court` | $49.99 | 7,500,000 (not at launch) |
+
+The game launches with the first four packs. The last two are switched off in `app/edition/config.js` with `onSale: false`; to sell one later, create its product here and in RevenueCat, then delete that flag.
 
    For each: display name (e.g. "Parade Float") and description ("1,300,000 coins for Mardi Gras Mayhem. Coins have no cash value."), the price, availability in all countries, and a review screenshot of the Coin Shop. The first packs are reviewed together with the first app version, so attach them to that version before submitting.
 4. **Users and Access › Integrations › In-App Purchase**: generate an In-App Purchase key and download the `.p8` file (it downloads once). Note the Key ID and the Issuer ID. RevenueCat needs all three.
@@ -38,7 +40,7 @@ How the pieces fit, and what has to be set up outside the code before coin packs
 
 1. Sign up at revenuecat.com as Balance Digital LLC and create a project "Mardi Gras Mayhem".
 2. **Apps › + › App Store**: bundle id `com.balancedigital.mardigrasmayhem`; upload the In-App Purchase key `.p8` with its Key ID and Issuer ID.
-3. **Product catalog › Products › Import** the six products. (No entitlements or offerings are needed; coin packs are bought by product id.)
+3. **Product catalog › Products › Import** the products you created (four at launch). (No entitlements or offerings are needed; coin packs are bought by product id.)
 4. **API keys**: copy the **public Apple key** (starts `appl_`) into `STORE.revenueCat.ios` in `app/edition/config.js`. Create a **secret API key, API version v1** (starts `sk_`) for the server. Never put the secret key in the app or in GitHub.
 5. **Integrations › Webhooks › Add**: URL `https://mgm-wallet.<your-subdomain>.workers.dev/v1/revenuecat`, Authorization header value: a long random phrase, e.g. `Bearer <32 random characters>`. Send events for both production and sandbox.
 6. Later, for Android: add a Play Store app in the same project with a Google service-account key, and copy the public `goog_` key into `STORE.revenueCat.android`.
@@ -73,7 +75,7 @@ On a real iPhone with a sandbox tester signed in, using a build from Codemagic o
 
 ## 5. Android (later)
 
-Google Cloud console › APIs & Services › Credentials: create an OAuth client of type **Web application** and paste its id into `STORE.googleWebClientId` (app) and `GOOGLE_CLIENT_IDS` (Worker variable); also create an **Android** OAuth client with the app's signing SHA-1. Create the same six product ids in Play Console as one-time in-app products.
+Google Cloud console › APIs & Services › Credentials: create an OAuth client of type **Web application** and paste its id into `STORE.googleWebClientId` (app) and `GOOGLE_CLIENT_IDS` (Worker variable); also create an **Android** OAuth client with the app's signing SHA-1. Create the same product ids (four at launch) in Play Console as one-time in-app products.
 
 ## Notes
 

@@ -12,7 +12,7 @@ import { PACK_ART, SHOP_DEFS, IRON_CORNER } from './shop-art.js';
 // traded or sent to another player, and nothing in the game can be won but
 // more coins.
 
-import { STORE, PACKS, FREE, LIMIT } from './config.js';
+import { STORE, PACKS, SHOP_PACKS, FREE, LIMIT } from './config.js';
 import * as Cloud from './cloud.js';
 import * as IAP from './purchases.js';
 
@@ -299,7 +299,7 @@ function shopNote(msg) {
 function openStore() {
   const status = storeStatus();
   shopNote(status);
-  $('edPacks').innerHTML = PACKS.map((p, i) => `
+  $('edPacks').innerHTML = SHOP_PACKS.map((p) => [p, PACKS.indexOf(p)]).map(([p, i]) => `
     <button class="ed-pack${p.tag ? ' tagged' : ''}" data-pack="${i}" ${status || buying ? 'disabled' : ''}>
       ${p.tag ? `<i class="ed-tag">${esc(p.tag)}</i>` : ''}
       ${['tl', 'tr', 'br', 'bl'].map((c) => IRON_CORNER.replace('class="ed-iron"', `class="ed-iron ${c}"`)).join('')}

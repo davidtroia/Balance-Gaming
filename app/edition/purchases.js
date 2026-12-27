@@ -100,7 +100,7 @@ export async function buy(pack) {
     // Payment pending (Ask to Buy, slow card): coins arrive through the webhook.
     if (e?.code === '20' || e?.code === 20) throw new Cloud.WalletError('pending', 'Your purchase is waiting for approval. Your coins will arrive as soon as it goes through.');
     const code = e?.code !== undefined && e?.code !== null ? ` (store code ${e.code})` : '';
-    throw new Cloud.WalletError('store', `The App Store could not complete the purchase. You have not been charged. Please try again in a few minutes.${code}`);
+    throw new Cloud.WalletError('store', `The App Store could not complete the purchase. If you were charged, your coins will show up here shortly; otherwise please try again in a few minutes.${code}`);
   }
   return syncWithRetry();
 }

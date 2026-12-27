@@ -339,7 +339,7 @@ $('edPacks').addEventListener('click', async (e) => {
     if (!check.ok) { shopNote(check.message); return; }
     const r = await IAP.buy(pack);
     if (r.cancelled) {
-      shopNote('Purchase cancelled. You have not been charged.');
+      shopNote('Purchase not completed. If you were charged, your coins will show up here shortly.');
       // If the store wrongly reported a completed purchase as cancelled, this
       // still credits it.
       setTimeout(collectPurchases, 5000);
@@ -354,6 +354,8 @@ $('edPacks').addEventListener('click', async (e) => {
       setTimeout(collectPurchases, 10000);
     }
   } catch (err) {
+    // A store error can hide a purchase that did go through: check again.
+    if (err.code === 'store') setTimeout(collectPurchases, 5000);
     shopNote(err.code === 'offline' ? 'No connection. If you were charged, your coins will arrive when you are back online.' : err.message);
   } finally {
     buying = false;

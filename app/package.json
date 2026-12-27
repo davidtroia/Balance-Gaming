@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node ../scripts/build-app.js",
     "build:telegram": "node ../scripts/build-app.js telegram",
+    "capacitor:sync:before": "node trim-ios-sdks.cjs",
     "sync": "npm run build && cap sync",
     "wallet:dev": "cd server && npx wrangler dev",
     "wallet:deploy": "cd server && npx wrangler deploy"

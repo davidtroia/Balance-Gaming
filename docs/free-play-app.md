@@ -58,6 +58,8 @@ In Xcode: select the **App** target › Signing & Capabilities › Team = Balanc
 
 Sandbox purchases: on the iPhone, Settings › Developer › Sandbox Apple Account, sign in with the sandbox tester from App Store Connect. Builds run from Xcode always buy in sandbox (no charge).
 
+The iPhone app has no Facebook or Google SDK: `app/trim-ios-sdks.cjs` takes them out of the sign-in plugin before each `npx cap sync`.
+
 For TestFlight / the App Store: Product › Archive, then Distribute App › App Store Connect.
 
 ## Telegram Mini App

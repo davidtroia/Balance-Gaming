@@ -12,6 +12,7 @@ on:
       - 'app/package.json'
       - 'app/package-lock.json'
       - 'app/capacitor.config.json'
+      - 'app/trim-ios-sdks.cjs'
       - '.github/workflows/ios.yml'
 
 jobs:
@@ -38,3 +39,10 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -40
           exit ${PIPESTATUS[0]}
+      - name: Check no Facebook or Google SDK is in the app
+        working-directory: app/ios/App
+        run: |
+          resolved=$(find . -name Package.resolved)
+          test -n "$resolved"
+          cat $resolved
+          ! grep -iE 'facebook|googlesignin' $resolved

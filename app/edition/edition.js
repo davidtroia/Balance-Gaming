@@ -1,4 +1,4 @@
-import { PACK_ART, SHOP_DEFS, IRON_CORNER } from './shop-art.js';
+import { PACK_ART, SHOP_DEFS, IRON_CORNER, BEAD_SWAG } from './shop-art.js';
 // Store-app edition of Mardi Gras Mayhem: the cloud coin wallet, free bonuses,
 // the Coin Shop, Save my coins (Sign in with Apple / Google), an 18+ gate and
 // responsible-play tools. scripts/build-app.js copies this folder over
@@ -12,7 +12,7 @@ import { PACK_ART, SHOP_DEFS, IRON_CORNER } from './shop-art.js';
 // traded or sent to another player, and nothing in the game can be won but
 // more coins.
 
-import { STORE, PACKS, FREE, LIMIT } from './config.js';
+import { STORE, PACKS, SHOP_PACKS, FREE, LIMIT } from './config.js';
 import * as Cloud from './cloud.js';
 import * as IAP from './purchases.js';
 
@@ -43,7 +43,8 @@ const now = () => Date.now() + skew;
 const platform = () => window.Capacitor?.getPlatform?.() || 'web';
 
 // ---------- page furniture ----------
-const coinSvg = '<svg class="ed-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="7.5" class="rim"/><path d="M12 6.2c-1.4 1.7-1.6 3.4-.6 5.3h1.2c1-1.9.8-3.6-.6-5.3zm-1.6 5.6c-1.5.2-3-.3-3.4-1.5-.3-1 .8-1.7 1.6-1.1.5.4.3 1.1-.3 1.2.6.4 1.5.2 1.8-.6zm3.2 0c1.5.2 3-.3 3.4-1.5.3-1-.8-1.7-1.6-1.1-.5.4-.3 1.1.3 1.2-.6.4-1.5.2-1.8-.6zM9 12.1h6v1H9zm2 1.1-.9 2.6 1.9-1 1.9 1-.9-2.6z" class="fdl"/></svg>';
+// The gold doubloon from the 3D coin art, used wherever an amount of coins is shown.
+const coinSvg = `<img class="ed-coin" src="${new URL('./packs/coin.webp', import.meta.url).href}" alt="" width="64" height="64" decoding="async">`;
 
 document.querySelector('.cabinet').insertAdjacentHTML('afterbegin', `
   <nav class="ed-bar" aria-label="Coins and settings">
@@ -72,7 +73,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <dialog class="ed-sheet" id="edStore" aria-labelledby="edStoreTitle">
     ${SHOP_DEFS}<header><h2 id="edStoreTitle" class="tiles" data-tiles="COIN SHOP">Coin Shop</h2><form method="dialog"><button class="ed-x" aria-label="Close">×</button></form></header>
     <p class="ed-status" id="edStoreStatus" hidden></p>
-    <div class="ed-swag" aria-hidden="true"></div>
+    ${BEAD_SWAG}
     <div class="ed-packs" id="edPacks"></div>
     <p class="ed-fine" id="edSpend"></p>
     <p class="ed-fine">Coins are for entertainment only. They have no cash value, cannot be redeemed, transferred or sold, and purchases are final except where the law requires a refund. <a href="#" data-legal="terms">Terms</a></p>
@@ -299,7 +300,7 @@ function shopNote(msg) {
 function openStore() {
   const status = storeStatus();
   shopNote(status);
-  $('edPacks').innerHTML = PACKS.map((p, i) => `
+  $('edPacks').innerHTML = SHOP_PACKS.map((p) => [p, PACKS.indexOf(p)]).map(([p, i]) => `
     <button class="ed-pack${p.tag ? ' tagged' : ''}" data-pack="${i}" ${status || buying ? 'disabled' : ''}>
       ${p.tag ? `<i class="ed-tag">${esc(p.tag)}</i>` : ''}
       ${['tl', 'tr', 'br', 'bl'].map((c) => IRON_CORNER.replace('class="ed-iron"', `class="ed-iron ${c}"`)).join('')}

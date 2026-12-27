@@ -25,13 +25,17 @@ export const STORE = {
 // App Store Connect, Google Play Console and RevenueCat exactly. Prices shown
 // come from the store itself; usd is the fallback label and is what the
 // spending limit counts. The wallet server reads this list too.
+// onSale: false keeps a pack out of the coin shop (launch has four packs; the
+// $19.99 and $49.99 packs have no App Store product yet). To bring one back,
+// create its product in App Store Connect and RevenueCat, then delete its
+// onSale flag. The wallet server still knows every pack, so nothing else changes.
 export const PACKS = [
   { id: 'com.balancedigital.mardigrasmayhem.coins.starter', name: 'Starter Beads', coins: 100_000, usd: 0.99 },
   { id: 'com.balancedigital.mardigrasmayhem.coins.pouch', name: 'Doubloon Pouch', coins: 220_000, usd: 1.99, bonus: 10 },
   { id: 'com.balancedigital.mardigrasmayhem.coins.chest', name: 'Krewe Chest', coins: 600_000, usd: 4.99, bonus: 20 },
   { id: 'com.balancedigital.mardigrasmayhem.coins.float', name: 'Parade Float', coins: 1_300_000, usd: 9.99, bonus: 30, tag: 'Most popular' },
-  { id: 'com.balancedigital.mardigrasmayhem.coins.vault', name: 'King Cake Vault', coins: 2_800_000, usd: 19.99, bonus: 40 },
-  { id: 'com.balancedigital.mardigrasmayhem.coins.court', name: 'Royal Court', coins: 7_500_000, usd: 49.99, bonus: 50, tag: 'Best value' },
+  { id: 'com.balancedigital.mardigrasmayhem.coins.vault', name: 'King Cake Vault', coins: 2_800_000, usd: 19.99, bonus: 40, onSale: false },
+  { id: 'com.balancedigital.mardigrasmayhem.coins.court', name: 'Royal Court', coins: 7_500_000, usd: 49.99, bonus: 50, tag: 'Best value', onSale: false },
 ];
 
 // Free coins. Everyone can play every day without paying.
@@ -49,3 +53,6 @@ export const LIMIT = {
   choicesUsd: [20, 50, 100, 250],
   raiseDelayMs: 24 * 60 * 60e3,
 };
+
+// The packs shown in the coin shop and offered for sale.
+export const SHOP_PACKS = PACKS.filter((p) => p.onSale !== false);

@@ -6,6 +6,10 @@ name: iOS build check
 # or by hand from the Actions tab.
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Machine to build on (macos-26 has the older Xcode 26)
+        default: xcode-27
   push:
     paths:
       - 'app/ios/**'
@@ -17,7 +21,7 @@ on:
 
 jobs:
   simulator:
-    runs-on: xcode-27 # the Xcode on David's Mac; older ones accept settings it rejects
+    runs-on: ${{ inputs.runner || 'xcode-27' }} # the Xcode on David's Mac; older ones accept settings it rejects
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -46,8 +50,8 @@ jobs:
         working-directory: app/ios/App
         run: |
           id=com.balancedigital.mardigrasmayhem
-          phone=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl list devices available | grep "$phone"
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains(".iOS-")) | {v: (.key | split("iOS-")[1] | split("-") | map(tonumber)), p: .value[] | select(.name | startswith("iPhone"))}] | max_by(.v).p.udid')
+          xcrun simctl list devices available | grep -E "^-- iOS|$phone"
           xcrun simctl bootstatus "$phone" -b
           xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$phone" $id

@@ -19,17 +19,29 @@ const CONFETTI = ['#9b4dff', '#7a2fd0', '#2fc45a', '#1f9e46', '#f3c440', '#ffe08
 const THROW = [['#b46bff', '#5a1a9a'], ['#4ee07a', '#0f6a30'], ['#ffd96a', '#8a5a00']];
 function throwKind(i) { return i % 9 === 4 ? 'beads' : i % 13 === 7 ? 'doubloon' : 'flake'; }
 
-// One bead of each color is painted once and stamped along the strand.
+// The 3D doubloon art, in the three krewe colors, for coins in the air.
+const coinImg = (t) => Object.assign(new Image(), { src: new URL(`./img/doubloon-${t}.webp`, import.meta.url).href });
+const COIN = { g: coinImg('g'), p: coinImg('p'), y: coinImg('y') };
+const THROW_COIN = ['p', 'g', 'y'];
+const ready = (img) => img.complete && img.naturalWidth > 0;
+
+// One glass bead of each color is painted once and stamped along the strand.
 const beadSprites = new Map();
 function beadSprite([hi, lo]) {
   if (!beadSprites.has(hi)) {
     const c = document.createElement('canvas');
-    c.width = c.height = 12;
+    c.width = c.height = 24;
     const g = c.getContext('2d');
-    const grad = g.createRadialGradient(4.6, 4.6, 0.5, 6, 6, 6);
-    grad.addColorStop(0, '#fff'); grad.addColorStop(0.35, hi); grad.addColorStop(1, lo);
+    g.scale(2, 2);
+    const grad = g.createRadialGradient(4.4, 4.2, 0.4, 6, 6, 6.2);
+    grad.addColorStop(0, '#fff'); grad.addColorStop(0.22, hi); grad.addColorStop(0.8, lo); grad.addColorStop(1, '#100318');
     g.fillStyle = grad;
     g.beginPath(); g.arc(6, 6, 5.6, 0, Math.PI * 2); g.fill();
+    // a soft bounce light on the lower edge and a sharp highlight, like lacquered glass
+    g.fillStyle = 'rgba(255,255,255,.18)';
+    g.beginPath(); g.ellipse(7, 9.2, 2.6, 1.1, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.9)';
+    g.beginPath(); g.ellipse(4.3, 3.9, 1.3, 0.9, -0.6, 0, Math.PI * 2); g.fill();
     beadSprites.set(hi, c);
   }
   return beadSprites.get(hi);
@@ -44,6 +56,8 @@ function drawBeads(g, b) {
 }
 // An anodized doubloon seen turning in the air.
 function drawDoubloon(g, b) {
+  const img = COIN[THROW_COIN[THROW.indexOf(b.tone)]];
+  if (ready(img)) { g.drawImage(img, -9, -9, 18, 18); return; }
   const [hi, lo] = b.tone;
   g.fillStyle = lo;
   g.beginPath(); g.ellipse(0, 1, 9, 9, 0, 0, Math.PI * 2); g.fill();
@@ -112,6 +126,11 @@ export function createOverlay(canvas) {
     g.save();
     g.translate(p.x, p.y);
     g.scale(Math.max(0.15, squash), 1);
+    if (ready(COIN.y)) {
+      g.drawImage(COIN.y, -p.r, -p.r, p.r * 2, p.r * 2);
+      g.restore();
+      return;
+    }
     const grad = g.createRadialGradient(-p.r * 0.3, -p.r * 0.3, 1, 0, 0, p.r);
     grad.addColorStop(0, '#fff6cf');
     grad.addColorStop(0.5, '#ffc83d');

@@ -19,14 +19,9 @@ const defs = `
   <linearGradient id="gBandQ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3fc4"/><stop offset=".5" stop-color="#4f1d8c"/><stop offset="1" stop-color="#2d0c55"/></linearGradient>
   <linearGradient id="gBandJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa456"/><stop offset=".5" stop-color="#16733a"/><stop offset="1" stop-color="#0a4421"/></linearGradient>
   <linearGradient id="gBandT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b58bb"/><stop offset=".5" stop-color="#1f469f"/><stop offset="1" stop-color="#142f6e"/></linearGradient>
-  <radialGradient id="gAnoG" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#c9ffd2"/><stop offset=".35" stop-color="#3fd06a"/><stop offset=".8" stop-color="#138a3c"/><stop offset="1" stop-color="#0a5a26"/></radialGradient>
-  <radialGradient id="gAnoP" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#f1d6ff"/><stop offset=".35" stop-color="#b46bff"/><stop offset=".8" stop-color="#6a22b8"/><stop offset="1" stop-color="#40107a"/></radialGradient>
-  <radialGradient id="gAnoY" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#fff8d6"/><stop offset=".35" stop-color="#f2c242"/><stop offset=".8" stop-color="#b07a12"/><stop offset="1" stop-color="#7a5000"/></radialGradient>
-  <linearGradient id="gAnoSheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".46" stop-color="#fff" stop-opacity=".32"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <radialGradient id="gNightTile" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#3b1656"/><stop offset=".65" stop-color="#1a0729"/><stop offset="1" stop-color="#0c0214"/></radialGradient>
   <radialGradient id="gTileGlow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".35"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
   <linearGradient id="gGilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c4"/><stop offset=".45" stop-color="#f0c24a"/><stop offset=".75" stop-color="#b47a10"/><stop offset="1" stop-color="#ffe9a0"/></linearGradient>
-  <path id="pDoubloonRim" d="M50 50m-33 0a33 33 0 1 1 66 0a33 33 0 1 1 -66 0"/>
   <filter id="fShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#000" flood-opacity=".6"/></filter>
 </defs>`;
 
@@ -75,31 +70,23 @@ function royal(sym, label, band) {
   </g>`;
 }
 
-// Parade doubloons. Since Rex threw the first ones in 1960, Carnival
-// doubloons have been light anodized aluminum in bright krewe colors, struck
-// with the krewe's name and year around the rim. Small values are green,
-// middle values purple, big values gold; jackpot coins carry a crown.
-const FLEUR = 'M50 18c-6 8-8 16-4 24-6-6-16-6-18 2-2 8 8 12 14 6-2 6-6 10-12 10v4h14l-2 10h16l-2-10h14v-4c-6 0-10-4-12-10 6 6 16 2 14-6-2-8-12-8-18-2 4-8 2-16-4-24z';
+// Parade doubloons: the satin-gold 3D doubloon from the game's coin art,
+// anodized in krewe colors like real Carnival throws. Small values are green,
+// middle values purple, big values gold; jackpot coins carry a gold crown.
+const COIN_IMG = {
+  G: new URL('./img/doubloon-g.webp', import.meta.url).href,
+  P: new URL('./img/doubloon-p.webp', import.meta.url).href,
+  Y: new URL('./img/doubloon-y.webp', import.meta.url).href,
+};
 const CROWN = 'M34 30 L38 16 L44 24 L50 12 L56 24 L62 16 L66 30 Z';
-const rimBeads = Array.from({ length: 36 }, (_, i) => {
-  const a = (i / 36) * Math.PI * 2;
-  return `<circle cx="${(50 + Math.cos(a) * 41.5).toFixed(1)}" cy="${(50 + Math.sin(a) * 41.5).toFixed(1)}" r="1.5"/>`;
-}).join('');
-const DOUBLOON_INK = { G: '#0b3d1c', P: '#2a0a4a', Y: '#6b4300' };
 function doubloon(tint, jackpot) {
-  const ink = DOUBLOON_INK[tint];
   return `
-    <circle cx="50" cy="51.5" r="45" fill="#000" opacity=".45"/>
-    <circle cx="50" cy="50" r="45" fill="url(#gAno${tint})" stroke="${ink}" stroke-width="1.2"/>
-    <g fill="#fff" opacity=".55">${rimBeads}</g>
-    <circle cx="50" cy="50" r="38.5" fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width="1"/>
-    <circle cx="50" cy="50" r="38.5" fill="url(#gAnoSheen)"/>
-    <text font-family="MayhemStreet, Rockwell, serif" font-size="7.4" letter-spacing=".6" fill="${ink}" opacity=".75">
-      <textPath href="#pDoubloonRim" textLength="196" lengthAdjust="spacing">MARDI GRAS MAYHEM ✦ 2027 ✦</textPath>
-    </text>
-    <circle cx="50" cy="50" r="27" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width=".8"/>
-    <path d="${jackpot ? CROWN : FLEUR}" fill="${ink}" opacity=".32" transform="translate(50 50) scale(${jackpot ? 0.7 : 0.5}) translate(-50 -50)"/>
-    <path d="M20 38a32 32 0 0 1 22-20" stroke="#fff" stroke-width="3.5" fill="none" opacity=".6" stroke-linecap="round"/>`;
+    <ellipse cx="50" cy="54" rx="43" ry="42" fill="#000" opacity=".4"/>
+    <image href="${COIN_IMG[tint]}" x="4" y="4" width="92" height="92"/>${jackpot ? `
+    <g transform="translate(50 6) scale(.9) translate(-50 -12)" filter="url(#fShadow)">
+      <path d="${CROWN}" fill="url(#gGilt)" stroke="#6b4300" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="50" cy="12" r="2.4" fill="#b46bff" stroke="#3a0d66" stroke-width=".8"/>
+    </g>` : ''}`;
 }
 const coinTint = (coin) => (!coin || coin.jackpot || coin.value >= 8 ? 'Y' : coin.value >= 2 ? 'P' : 'G');
 

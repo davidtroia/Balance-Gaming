@@ -1,4 +1,4 @@
-import { PACK_ART, SHOP_DEFS, IRON_CORNER } from './shop-art.js';
+import { PACK_ART, SHOP_DEFS, IRON_CORNER, BEAD_SWAG } from './shop-art.js';
 // Store-app edition of Mardi Gras Mayhem: the cloud coin wallet, free bonuses,
 // the Coin Shop, Save my coins (Sign in with Apple / Google), an 18+ gate and
 // responsible-play tools. scripts/build-app.js copies this folder over
@@ -73,7 +73,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <dialog class="ed-sheet" id="edStore" aria-labelledby="edStoreTitle">
     ${SHOP_DEFS}<header><h2 id="edStoreTitle" class="tiles" data-tiles="COIN SHOP">Coin Shop</h2><form method="dialog"><button class="ed-x" aria-label="Close">×</button></form></header>
     <p class="ed-status" id="edStoreStatus" hidden></p>
-    <div class="ed-swag" aria-hidden="true"></div>
+    ${BEAD_SWAG}
     <div class="ed-packs" id="edPacks"></div>
     <p class="ed-fine" id="edSpend"></p>
     <p class="ed-fine">Coins are for entertainment only. They have no cash value, cannot be redeemed, transferred or sold, and purchases are final except where the law requires a refund. <a href="#" data-legal="terms">Terms</a></p>

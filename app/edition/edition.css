@@ -144,12 +144,7 @@ body.fitted .ed-bonus { min-width: 96px; padding: 0 10px; font-size: 12px; }
 #edStore header { justify-content: center; position: relative; padding-top: 4px; }
 #edStore header form { position: absolute; right: 0; top: 0; }
 #edStore h2.tiles { --tw: clamp(18px, 5.4vw, 26px); }
-.ed-swag { height: 16px; margin: 2px -6px 12px; background:
-  radial-gradient(circle at 50% 40%, #fff 0 8%, transparent 9%) 0 0 / 14px 12px,
-  radial-gradient(circle at 50% 50%, #8e3fd6 0 38%, transparent 40%) 0 0 / 42px 12px,
-  radial-gradient(circle at 50% 50%, #22b350 0 38%, transparent 40%) 14px 0 / 42px 12px,
-  radial-gradient(circle at 50% 50%, #f0c24a 0 38%, transparent 40%) 28px 0 / 42px 12px;
-  -webkit-mask: radial-gradient(ellipse 60% 140% at 50% -40%, transparent 70%, #000 71%); opacity: .95; }
+.ed-swag { display: block; width: calc(100% + 12px); height: auto; margin: 0 -6px 10px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
 .ed-pack { padding: 14px 8px 12px; gap: 3px; border-radius: 10px; border: 0; color: var(--ink);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .6 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),

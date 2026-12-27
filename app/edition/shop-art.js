@@ -77,3 +77,21 @@ export const PACK_ART = [
 // A wrought-iron corner scroll, like the balcony railings in the Quarter.
 // The card places four of them, turned to each corner.
 export const IRON_CORNER = `<svg class="ed-iron" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 24V9c0-4 3-7 7-7h15" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 20c0-7 4-12 11-12 3 0 4 3 2 4.4-1.6 1-3.2-.4-2.2-1.6M6 20c0 2 2 3 3.4 1.8 1-1-.2-2.6-1.4-2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="2" cy="24" r="1.6" fill="currentColor"/><circle cx="24" cy="2" r="1.6" fill="currentColor"/></svg>`;
+
+// A strand of glossy throw beads hanging under the Coin Shop title, in the
+// same lacquered-glass look as the beads in the coin art.
+export const BEAD_SWAG = (() => {
+  const fills = ['url(#sgBeadP)', 'url(#sgBeadG)', 'url(#sgBeadY)'];
+  const n = 44;
+  let beads = '';
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const x = 4 + t * 352;
+    const y = 6 + 14 * 4 * t * (1 - t);
+    const r = 4.1 + ((i * 7) % 5) * 0.08;
+    beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${fills[i % 3]}" stroke="#1a0530" stroke-opacity=".5" stroke-width=".5"/>` +
+      `<ellipse cx="${(x - 1.3).toFixed(1)}" cy="${(y - 1.5).toFixed(1)}" rx="1.2" ry=".8" fill="#fff" opacity=".85"/>`;
+  }
+  return `<svg class="ed-swag" viewBox="0 0 360 26" preserveAspectRatio="xMidYMid meet" aria-hidden="true">` +
+    `<path d="M4 6Q180 34 356 6" fill="none" stroke="#2a1200" stroke-width=".8" opacity=".6"/>${beads}</svg>`;
+})();

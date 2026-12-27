@@ -284,7 +284,11 @@ const onBreak = () => !!W && W.breakUntil > now();
 function storeStatus() {
   if (!STORE.enabled || Cloud.mode === 'local') return 'Coin packs are not sold in this version. Free bonuses keep you playing.';
   if (!W) return 'Connecting to your coins…';
-  if (!IAP.available()) return 'Coin packs are sold in the iPhone and Android apps. Free bonuses keep you playing.';
+  if (!IAP.available()) {
+    if (IAP.loadState() === 'loading') return 'Loading coin packs from the App Store…';
+    if (IAP.loadState() === 'failed') return "The App Store isn't answering right now, so coin packs can't load. Please try again in a few minutes. Free bonuses still work.";
+    return 'Coin packs are sold in the iPhone and Android apps. Free bonuses keep you playing.';
+  }
   if (!shop.checked) return 'Opening the shop…';
   if (shop.offline) return 'The Coin Shop needs an internet connection to open. Free bonuses still work.';
   if (!shop.store) return 'The Coin Shop is closed right now. Free bonuses keep you playing.';
@@ -297,7 +301,13 @@ function shopNote(msg) {
   $('edStoreStatus').hidden = !msg;
   $('edStoreStatus').textContent = msg || '';
 }
+let packRetryAt = 0;
 function openStore() {
+  // Packs failed to load: ask the store again, at most every 15 seconds.
+  if (IAP.loadState() === 'failed' && now() - packRetryAt > 15000) {
+    packRetryAt = now();
+    IAP.loadProducts().then(() => { if ($('edStore').open && !buying) openStore(); });
+  }
   const status = storeStatus();
   shopNote(status);
   $('edPacks').innerHTML = SHOP_PACKS.map((p) => [p, PACKS.indexOf(p)]).map(([p, i]) => `
@@ -328,7 +338,13 @@ $('edPacks').addEventListener('click', async (e) => {
     const check = await Cloud.canBuy(pack.id);
     if (!check.ok) { shopNote(check.message); return; }
     const r = await IAP.buy(pack);
-    if (r.cancelled) return;
+    if (r.cancelled) {
+      shopNote('Purchase cancelled. You have not been charged.');
+      // If the store wrongly reported a completed purchase as cancelled, this
+      // still credits it.
+      setTimeout(collectPurchases, 5000);
+      return;
+    }
     if (r.wallet) apply(r.wallet);
     if (r.credited?.length) {
       paid(r.credited);

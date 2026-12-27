@@ -1,4 +1,4 @@
-// Golden Ascent free-play demo. The engine decides the whole round first;
+// Mardi Gras Mayhem. The engine decides the whole round first;
 // everything here only animates that already-decided result.
 
 import * as C from '../engine/config.js';
@@ -7,6 +7,7 @@ import { cryptoRng, seededRng } from '../engine/rng.js';
 import { symbolSvg, SVG_DEFS } from './art.js';
 import { unlock, sfx, reelTicker, setMuted, isMuted, startTheme, setMood, duckTheme, say, applause, preloadVoices, fanfare, stopFanfare, prefetchMusic } from './audio.js';
 import { startConfetti, createOverlay } from './fx.js';
+import { line } from './lines.js';
 // The edition module decides how play money works: the demo refills play
 // credits for free; the store app swaps in app/edition (saved coin wallet,
 // bonuses and the coin store). See scripts/build-app.js.
@@ -62,7 +63,7 @@ function coinLabel(coin) {
   return coin.jackpot ? `<span class="val jackpot">${coin.jackpot}</span>` : `<span class="val">${money(coin.value * bet())}</span>`;
 }
 function cellHtml(sym, coin) {
-  return `<div class="cell${sym === 'COIN' ? ' coin' : ''}">${symbolSvg(sym)}${coin ? coinLabel(coin) : ''}</div>`;
+  return `<div class="cell${sym === 'COIN' ? ' coin' : ''}">${symbolSvg(sym, coin)}${coin ? coinLabel(coin) : ''}</div>`;
 }
 function setReel(r, syms, coinOf = () => null) {
   shown[r] = syms.slice();
@@ -216,9 +217,9 @@ async function countUp(el, from, to, ms, ticking = true, abort = () => false) {
 }
 
 // Spell words in New Orleans sidewalk street-name tiles: one letter per
-// 4 by 6 inch encaustic tile, set in grout inside a blue border band, like
-// splits words with a gap of blue band. Each tile sits a hair off true, as hand-laid tile does.
-// is a blank field tile. Each tile sits a hair off true, as hand-laid tile does.
+// 4 by 6 inch encaustic tile, set in grout inside a blue border band. A "|"
+// starts a new row, and a space between words is a gap of blue band. Each
+// tile sits a hair off true, as hand-laid tile does.
 const esc = (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch] || ch);
 function setTiles(el, text) {
   const label = text.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
@@ -441,7 +442,7 @@ async function playHoldAndWin(hw) {
   const lock = (i, coin, drop) => {
     const s = slot(i);
     s.className = `slot locked${drop ? ' drop' : ''}`;
-    s.innerHTML = symbolSvg('COIN') + coinLabel(coin);
+    s.innerHTML = symbolSvg('COIN', coin) + coinLabel(coin);
   };
   for (const { index, coin } of hw.start) lock(index, coin, false);
   const lamps = [...$('respins').querySelectorAll('i')];
@@ -454,7 +455,7 @@ async function playHoldAndWin(hw) {
 
   let left = C.HOLD_AND_WIN.respins;
   for (const step of hw.steps) {
-    led('Respinning…');
+    led(line('respin'));
     showLamps(left - 1);
     sfx.respinLamp();
     await sleep(700);
@@ -546,7 +547,7 @@ async function spin(roundRng = rng) {
   E.saveBalance(balance);
   renderHud();
   $('win').textContent = money(0);
-  led('Good luck!');
+  led(line('spin'));
   sfx.spinStart();
 
   await spinReels(round.landed, reels.base, round.landedCoins);
@@ -559,7 +560,7 @@ async function spin(roundRng = rng) {
   if (lineWin > 0) {
     // Wins of at least the bet get applause sized to the win; smaller ones only tick the meter.
     if (lineWin >= bet()) { sfx.win(); sparkleCells(cells); if (lineWin < bet() * 10) applause(winSize(lineWin)); } else sfx.smallWin();
-    led(`Win ${money(lineWin)}`, lineWin >= bet() * 5);
+    led(line(lineWin >= bet() ? 'win' : 'smallWin', { win: money(lineWin) }), lineWin >= bet() * 5);
     await countUp($('win'), 0, lineWin, 500 + Math.min(1200, (lineWin / bet()) * 60));
     shownWin = lineWin;
     await sleep(round.freeSpins || round.holdAndWin ? 900 : 300);
@@ -583,8 +584,9 @@ async function spin(roundRng = rng) {
   $('win').textContent = money(total);
   await celebrate(total);
   if (round.capped) { led('Max win reached!', true); say('maxwin'); }
-  else if (total > 0) led(`Total win ${money(total)}`);
-  else led('Spin again · the parade rolls on');
+  else if (total === 0) led(line('noWin'));
+  // A plain line win keeps the message it already showed.
+  else if (total !== lineWin) led(line('total', { win: money(total) }));
 
   balance = settled ?? balance + E.payout(total);
   E.saveBalance(balance);

@@ -3,7 +3,7 @@
 // CocoaPods, not Swift packages. On iPhone the game offers Sign in with Apple
 // only, so this takes both SDKs out of the plugin's Swift package. The plugin's
 // Swift code compiles without them (every use is behind #if canImport).
-// Android is not touched.
+// On Android, `SocialLogin.providers` in capacitor.config.json leaves Facebook out.
 //
 // Runs by itself before every `npx cap sync` (capacitor:sync:before).
 const fs = require('node:fs');

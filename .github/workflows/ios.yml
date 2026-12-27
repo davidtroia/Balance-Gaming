@@ -38,12 +38,38 @@ jobs:
           xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}
+      # A build can pass and still crash at launch: apps built with the iOS 27
+      # SDK must use the scene life cycle.
+      - name: Open the app on a simulated iPhone
+        working-directory: app/ios/App
+        run: |
+          id=com.balancedigital.mardigrasmayhem
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl list devices available | grep "$phone"
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$phone" $id
+          sleep 40
+          xcrun simctl io "$phone" screenshot launch.png
+          xcrun simctl spawn "$phone" launchctl list | grep "$id"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-screenshot
+          path: app/ios/App/launch.png
+      - name: Build for a real iPhone (unsigned)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
           exit ${PIPESTATUS[0]}
       - name: Check no Facebook or Google SDK is in the app
         working-directory: app/ios/App
         run: |
-          resolved=$(find . -name Package.resolved)
+          resolved=$(find . -name Package.resolved -not -path '*/checkouts/*')
           test -n "$resolved"
           cat $resolved
           ! grep -iE 'facebook|googlesignin' $resolved

@@ -221,25 +221,29 @@ async function countUp(el, from, to, ms, ticking = true, abort = () => false) {
 }
 
 // Spell words in New Orleans sidewalk street-name tiles: one letter per
-// 4 by 6 inch encaustic tile, set in grout inside a blue border band. A "|"
-// starts a new row, and a space between words is a gap of blue band. Each
+// 4 by 6 inch glazed tile, bedded in grout on a gold-railed panel. A "|"
+// starts a new row, and a space between words shows the panel. Each
 // tile sits a hair off true, as hand-laid tile does.
 const esc = (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch] || ch);
+// Cells of img/letter-tiles.webp in order (tools/tiles/finish.py packs them).
+const TILE_A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ&';
+const TILE_B = 'ABCDEFGHILMNOPRSTWY&';
 function setTiles(el, text) {
   const label = text.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
   el.setAttribute('aria-label', label);
   el.style.setProperty('--n', Math.max(...text.split('|').map((r) => r.trim().length)));
   let k = 0;
-  // Every letter is a real tile; spaces are gaps of blue band between
-  // words. Wear is fixed per letter position so the logo always looks
-  // the same: a few hairline cracks and the odd chipped corner.
+  const seen = {};
+  // Every letter is a rendered tile, set by hand: a hair off square, the same
+  // way each time. A letter that comes round again takes its second tile, so
+  // no word shows the same chip or crack twice in a row.
   const tile = (ch) => {
     k++;
-    const wob = (((k * 37 + ch.charCodeAt(0) * 11) % 9) - 4) * 0.22;
-    const wear = ((k * 53) % 7) / 7;
-    const crack = ['', 'c1', '', 'c2', '', '', 'c3'][(k * 5) % 7];
-    const chip = k % 6 === 2 ? 'chip-tr' : k % 7 === 5 ? 'chip-bl' : '';
-    return `<i class="t ${crack} ${chip}" style="--r:${wob}deg;--w:${wear}"><b>${esc(ch)}</b></i>`;
+    const wob = (((k * 37 + ch.charCodeAt(0) * 11) % 9) - 4) * 0.16;
+    const n = (seen[ch] = (seen[ch] ?? -1) + 1);
+    const b = TILE_B.indexOf(ch);
+    const i = n % 2 && b >= 0 ? TILE_A.length + b : TILE_A.indexOf(ch);
+    return `<i class="t" style="--r:${wob}deg;--c:${i % 8};--l:${Math.floor(i / 8)}"></i>`;
   };
   const words = (row) => row.trim().split(/\s+/).filter(Boolean);
   el.innerHTML = `<span class="tile-field" aria-hidden="true">${text.split('|').map((row) =>

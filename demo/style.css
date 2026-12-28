@@ -494,6 +494,11 @@ body.fitted .corner.bl { bottom: -18px; left: -14px; } body.fitted .corner.br { 
 body.fitted .reels { gap: 3px; }
 body.fitted .parade { grid-template-columns: 1fr auto; }
 body.fitted .parade-label { display: none; }
+/* Free Spins adds the multiplier meter. Lift the message bar into the open
+   space above it by the meter's height, so the reels stay where they were and
+   the 18+ line under the controls stays on screen. */
+body.fitted .parade { margin-bottom: 8px; }
+body.fitted .machine:has(> .parade:not([hidden])) { margin-top: -27px; }
 body.fitted .controls { grid-template-columns: 1fr 1fr; justify-items: center; }
 body.fitted .bet { grid-column: 1; }
 body.fitted .spin { grid-column: 2; grid-row: 2 / span 2; width: 140px; }

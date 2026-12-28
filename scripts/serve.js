@@ -10,7 +10,7 @@ import { memoryDeps } from '../app/server/wallet/memory.js';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const port = Number(process.env.PORT || process.argv[2] || 8080);
 const host = process.env.HOST || '0.0.0.0';
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json' };
 
 // Local copy of the cloud coin wallet (in memory, test store on) for trying
 // the store app in a browser: /wallet-dev/v1/... Add ?region=WA to a page URL

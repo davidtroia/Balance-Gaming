@@ -540,8 +540,25 @@ body.fitted .notice { font-size: 10.5px; line-height: 1.35; }
 
 /* Studio branding: a large mark on the start screen, a quiet one under the
    game and in the guide, where operators expect to find the studio credit. */
-.studio-logo { display: block; width: clamp(120px, 34vw, 190px); height: auto; margin: 4px auto 10px; }
-.studio-mark { display: block; width: 96px; height: auto; margin: 6px auto 0; opacity: .7; }
+.studio-logo { display: block; width: clamp(130px, min(40vw, 22svh), 200px); height: auto; margin: 2px auto 6px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .55)); }
+.studio-mark { display: block; width: 104px; height: auto; margin: 6px auto 0; opacity: .9; }
 .guide-studio { display: grid; justify-items: center; gap: 4px; margin: 14px 0 6px; font: 600 11px var(--ui); opacity: .8; }
+.guide-studio .studio-mark { width: 88px; opacity: 1; }
 body.fitted > .cabinet .studio-mark { display: none; }
-@media (max-height: 500px) { .studio-logo { width: 84px; margin: 0 auto 4px; } }
+@media (max-height: 500px) { .studio-logo { width: 74px; margin: 0 auto; } }
+
+/* Studio opening (opening.js): the backdrop matches the app's launch screen,
+   then goes black behind the logo. The stage has no wrapper of its own to
+   blend against, so the film screens over the real page. */
+.opening { display: contents; }
+.opening-back { position: fixed; inset: 0; z-index: 60; background: #000; animation: opening-dim .35s both, opening-clear .3s 8s forwards; transition: opacity .75s ease-in-out; }
+.opening-stage { position: fixed; z-index: 61; left: 50%; top: 50%; width: min(100vw, 100svh, 720px); aspect-ratio: 1; translate: -50% -50%; mix-blend-mode: screen; pointer-events: none; animation: opening-in .35s both, opening-clear .3s 8s forwards; transition: opacity .1s linear; }
+.opening-stage img { position: absolute; left: 18.43%; top: 21.29%; width: 67.16%; height: auto; }
+.opening-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.opening video { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.opening.reveal .opening-back { opacity: 0; pointer-events: none; }
+.opening.gone .opening-back, .opening.gone .opening-stage { opacity: 0 !important; transition: opacity .4s; pointer-events: none; }
+.opening-on .intro-card { animation: none; opacity: 0; }
+@keyframes opening-dim { from { background: #1a0933; } }
+@keyframes opening-in { from { opacity: 0; } }
+@keyframes opening-clear { to { opacity: 0; visibility: hidden; } }

@@ -33,7 +33,7 @@ export const PACKS = [
   { id: 'com.balancedigital.mardigrasmayhem.coins.starter', name: 'Starter Beads', coins: 100_000, usd: 0.99 },
   { id: 'com.balancedigital.mardigrasmayhem.coins.pouch', name: 'Doubloon Pouch', coins: 220_000, usd: 1.99, bonus: 10 },
   { id: 'com.balancedigital.mardigrasmayhem.coins.chest', name: 'Krewe Chest', coins: 600_000, usd: 4.99, bonus: 20 },
-  { id: 'com.balancedigital.mardigrasmayhem.coins.float', name: 'Parade Float', coins: 1_300_000, usd: 9.99, bonus: 30, tag: 'Most popular' },
+  { id: 'com.balancedigital.mardigrasmayhem.coins.float', name: 'Parade Float', coins: 1_300_000, usd: 9.99, bonus: 30, tag: 'Best value' },
   { id: 'com.balancedigital.mardigrasmayhem.coins.vault', name: 'King Cake Vault', coins: 2_800_000, usd: 19.99, bonus: 40, onSale: false },
   { id: 'com.balancedigital.mardigrasmayhem.coins.court', name: 'Royal Court', coins: 7_500_000, usd: 49.99, bonus: 50, tag: 'Best value', onSale: false },
 ];

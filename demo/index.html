@@ -8,10 +8,17 @@
   <link rel="preload" href="fonts/MayhemStreet-Weathered.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/MayhemStreet-Clean.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/letter-tiles.webp" as="image">
+  <link rel="preload" href="img/balance-digital.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="kit.css">
 </head>
 <body>
+  <!-- Studio opening (opening.js). The stylesheet clears it after 8 seconds if that script never runs. -->
+  <div class="opening" id="opening" aria-hidden="true">
+    <div class="opening-back"></div>
+    <div class="opening-stage"><img src="img/balance-digital.webp" alt=""><canvas></canvas></div>
+    <video muted playsinline preload="auto"></video>
+  </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="gFrame" x1="0" y1="0" x2="0" y2="1">
@@ -188,6 +195,7 @@
     <form method="dialog" class="guide-foot"><button value="close" class="ghost">Close guide</button><button value="play" class="go">Play</button></form>
   </dialog>
 
+  <script type="module" src="opening.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

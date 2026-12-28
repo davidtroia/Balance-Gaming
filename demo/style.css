@@ -105,7 +105,7 @@ body.hw .street { filter: brightness(.65); }
   box-shadow: 0 0 0 var(--g) var(--grout), 0 0 0 calc(var(--g) + 2px) rgba(0, 0, 0, .55), 0 10px 26px rgba(0, 0, 0, .7), 0 0 34px rgba(240, 194, 74, .3);
 }
 .tile-field { display: grid; gap: var(--g); }
-.tile-word { padding: var(--g); background: var(--grout); border-radius: 2px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .35); }
+.tile-word { padding: var(--g); background: var(--grout); border-radius: 2px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(0, 0, 0, .35); }
 .tile-row { display: flex; justify-content: center; gap: calc(var(--tw) * .45); }
 .tile-word { display: flex; gap: var(--g); }
 .t {
@@ -130,7 +130,8 @@ body.hw .street { filter: brightness(.65); }
 .t::before { content: ""; position: absolute; inset: 8% 9%; border: max(1px, calc(var(--tw) * .035)) solid var(--pin); border-radius: 1px; opacity: .85; }
 .t b {
   position: relative; font: 400 calc(var(--tw) * .9) / 1 'MayhemStreetWeathered', var(--show); color: var(--cobalt);
-  text-shadow: 0 0 .5px var(--cobalt), 0 1px 0 rgba(255, 255, 255, .5);
+  /* Pressed in: the top lip of the cut casts shadow, the bottom lip catches light. */
+  text-shadow: 0 -1px 0 rgba(10, 24, 70, .75), 0 1px 0 rgba(255, 255, 255, .55), 0 0 .5px var(--cobalt);
   opacity: calc(.96 - var(--w) * .16);
 }
 

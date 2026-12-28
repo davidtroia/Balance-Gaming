@@ -26,7 +26,7 @@
 /* Keep the framed pieces inside the cabinet: the stage and banner never grow
    with their text, and the phone cabinet (430px, then zoomed) uses fixed sizes
    because vw sizes come out too big on wide phones such as iPhone Duo. */
-.stage { grid-template-columns: minmax(170px, 21%) minmax(0, 1fr); }
+.stage { grid-template-columns: minmax(150px, 18%) minmax(0, 1fr); }
 .machine { min-width: 0; }
 .led { grid-template-columns: minmax(0, 1fr); }
 .ed-pill { white-space: nowrap; }
@@ -34,3 +34,7 @@
 @media (max-width: 820px) { .stage { grid-template-columns: minmax(0, 1fr); } }
 body.fitted .led { font-size: 13px; }
 body.fitted .jp span, body.fitted .jp.grand span { font-size: 13px; }
+@media (min-width: 821px) and (max-height: 920px) {
+  .led { height: 42px; border-width: 12px 32px; }
+  .controls { padding: 12px 16px !important; border-image-width: 28px 32px !important; }
+}

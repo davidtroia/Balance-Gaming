@@ -391,6 +391,7 @@ async function playFreeSpins(fs, scatterCount) {
   confetti.setStorm(2.5);
   const alt = $('parade');
   alt.hidden = false;
+  fitPhone();
   setParadeMeter(1);
   let total = 0, mult = 1;
   for (const [i, spin] of fs.spins.entries()) {
@@ -421,6 +422,7 @@ async function playFreeSpins(fs, scatterCount) {
   }
   confetti.setStorm(1);
   alt.hidden = true;
+  fitPhone();
   document.body.classList.remove('fs');
   say('paradeover');
   applause(winSize(total));
@@ -456,6 +458,7 @@ async function playHoldAndWin(hw) {
   const lamps = [...$('respins').querySelectorAll('i')];
   const showLamps = (n) => lamps.forEach((l, i) => l.classList.toggle('on', i < n));
   $('respins').hidden = false;
+  fitPhone();
   showLamps(C.HOLD_AND_WIN.respins);
   let running = hw.start.reduce((a, c) => a + c.coin.value, 0) * bet();
   $('win').textContent = money(running);
@@ -500,6 +503,7 @@ async function playHoldAndWin(hw) {
   if (!hw.full) { say('totalwin'); applause(winSize(total)); }
   await takeover('DOUBLOON HOLD & WIN', 'TOTAL WIN', '0.00', 2600, total);
   $('respins').hidden = true;
+  fitPhone();
   vaults.forEach((v) => v.remove());
   document.querySelectorAll('.jp.hit').forEach((j) => j.classList.remove('hit'));
   document.body.classList.remove('hw');
@@ -687,17 +691,44 @@ const PHONE_W = 430;
 function fitPhone() {
   const cab = $('cabinet');
   const phone = innerWidth <= 700 || (matchMedia('(pointer: coarse)').matches && innerHeight <= 500);
-  if (!phone) { cab.style.zoom = ''; cab.style.width = ''; document.body.classList.remove('fitted'); return; }
+  if (!phone) { cab.style.zoom = ''; cab.style.width = ''; document.body.classList.remove('fitted'); fitDesktop(); return; }
   document.body.classList.add('fitted');
   // Never lay it out wider than the screen, even for a moment: a phone browser
   // would widen its viewport to fit and the measurement would be off.
-  cab.style.zoom = ((innerWidth - 8) / PHONE_W).toFixed(4);
+  cab.style.zoom = ((innerWidth - 4) / PHONE_W).toFixed(4);
   cab.style.width = `${PHONE_W}px`;
-  const z = Math.min((innerWidth - 8) / PHONE_W, innerHeight / cab.scrollHeight);
+  const z = Math.min((innerWidth - 4) / PHONE_W, innerHeight / cab.scrollHeight);
   cab.style.zoom = z.toFixed(4);
   sizeCells(); placeBulbs();
 }
+// Desktop: grow the cabinet, then narrow it just enough that the logo, reels
+// and spin controls stay inside the viewport. Showcase notes can sit below.
+function fitDesktop() {
+  const cab = $('cabinet');
+  cab.style.zoom = '';
+  const maxW = Math.min(innerWidth - 16, 1360);
+  const fits = () => {
+    const logo = document.querySelector('.marquee').getBoundingClientRect();
+    const controls = document.querySelector('.controls').getBoundingClientRect();
+    const spin = $('spin').getBoundingClientRect();
+    return logo.top + scrollY >= 2 && controls.bottom + scrollY <= innerHeight - 6 && spin.bottom + scrollY <= innerHeight - 4;
+  };
+  cab.style.width = `${maxW}px`;
+  sizeCells();
+  if (!fits()) {
+    let lo = 640, hi = maxW;
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      cab.style.width = `${mid}px`;
+      sizeCells();
+      if (fits()) lo = mid; else hi = mid;
+    }
+    cab.style.width = `${lo}px`;
+  }
+  sizeCells(); placeBulbs();
+}
 addEventListener('resize', fitPhone);
+addEventListener('load', fitPhone);
 fitPhone();
 
 // Begin the base music download once the page itself has finished loading.

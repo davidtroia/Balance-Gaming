@@ -312,20 +312,25 @@ export function duckTheme(ms) {
 
 // ---------- host voice and crowd ----------
 
-// Lines read by the game-show host. They were generated with the Kokoro
-// text-to-speech model (Apache-2.0) and mastered with a little room reverb.
+// Lines read by the game-show host. Welcome, Big Win and Legendary use David's
+// supplied takes. The rest were generated with the Kokoro text-to-speech model
+// (Apache-2.0) and mastered with a little room reverb.
 // cheer.mp3 is a small crowd shouting, built the same way from many voices.
 const VOICE = {
   welcome: new URL('./voice/welcome.mp3', import.meta.url).href,
+  'welcome-2': new URL('./voice/welcome-2.mp3', import.meta.url).href,
   freespins: new URL('./voice/freespins.mp3', import.meta.url).href,
   retrigger: new URL('./voice/retrigger.mp3', import.meta.url).href,
   paradeover: new URL('./voice/paradeover.mp3', import.meta.url).href,
   holdwin: new URL('./voice/holdwin.mp3', import.meta.url).href,
   totalwin: new URL('./voice/totalwin.mp3', import.meta.url).href,
   bigwin: new URL('./voice/bigwin.mp3', import.meta.url).href,
+  'bigwin-2': new URL('./voice/bigwin-2.mp3', import.meta.url).href,
+  'bigwin-3': new URL('./voice/bigwin-3.mp3', import.meta.url).href,
   megawin: new URL('./voice/megawin.mp3', import.meta.url).href,
   epicwin: new URL('./voice/epicwin.mp3', import.meta.url).href,
   legendary: new URL('./voice/legendary.mp3', import.meta.url).href,
+  'legendary-2': new URL('./voice/legendary-2.mp3', import.meta.url).href,
   krewe: new URL('./voice/krewe.mp3', import.meta.url).href,
   mini: new URL('./voice/mini.mp3', import.meta.url).href,
   minor: new URL('./voice/minor.mp3', import.meta.url).href,
@@ -337,10 +342,26 @@ const VOICE = {
 // Level trims in dB that bring every line to about -16.5 LUFS, measured with
 // ffmpeg's ebur128 filter, so no call-out jumps out or gets lost.
 const VOICE_TRIM_DB = {
-  welcome: -0.7, freespins: 0.8, retrigger: 3, paradeover: -0.1, holdwin: 2.6, totalwin: 0.4,
-  bigwin: 0.7, megawin: -0.3, epicwin: 0.3, legendary: -1.3, krewe: 0, mini: 1.9, minor: 0.3,
-  major: 0.6, grand: 1, maxwin: -0.3,
+  welcome: 1.4, 'welcome-2': 1.5, freespins: 0.8, retrigger: 3, paradeover: -0.1,
+  holdwin: 2.6, totalwin: 0.4, bigwin: 0.6, 'bigwin-2': 1.4, 'bigwin-3': 4,
+  megawin: -0.3, epicwin: 0.3, legendary: 1.4, 'legendary-2': 2.3, krewe: 0,
+  mini: 1.9, minor: 0.3, major: 0.6, grand: 1, maxwin: -0.3,
 };
+const VOICE_TAKES = {
+  welcome: ['welcome', 'welcome-2'],
+  bigwin: ['bigwin', 'bigwin-2', 'bigwin-3'],
+  legendary: ['legendary', 'legendary-2'],
+};
+const lastTake = {};
+
+function chooseTake(name) {
+  const takes = VOICE_TAKES[name];
+  if (!takes) return name;
+  const choices = takes.filter((take) => take !== lastTake[name]);
+  const take = choices[Math.floor(Math.random() * choices.length)];
+  lastTake[name] = take;
+  return take;
+}
 const trim = (name) => 10 ** ((VOICE_TRIM_DB[name] ?? 0) / 20);
 const clips = {};
 let speaking = null;
@@ -375,12 +396,25 @@ export function preloadVoices() {
 // it finish before the next line.
 export async function say(name) {
   if (!ctx) return 0;
-  const buffer = await loadClip(name);
+  const take = chooseTake(name);
+  let played = take;
+  let buffer = await loadClip(take);
+  if (!buffer && VOICE_TAKES[name]) {
+    for (const alternate of VOICE_TAKES[name]) {
+      if (alternate === take) continue;
+      buffer = await loadClip(alternate);
+      if (buffer) {
+        played = alternate;
+        lastTake[name] = alternate;
+        break;
+      }
+    }
+  }
   if (!buffer) return 0;
   try { speaking?.stop(); } catch { /* already finished */ }
   const src = ctx.createBufferSource();
   const g = ctx.createGain();
-  g.gain.value = 1.1 * trim(name);
+  g.gain.value = 1.1 * trim(played);
   src.buffer = buffer;
   src.connect(g).connect(master);
   src.start();

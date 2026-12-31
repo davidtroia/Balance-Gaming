@@ -24,7 +24,25 @@ on:
       - '.github/workflows/ios.yml'
 
 jobs:
+  # A bad key or app setup should fail here, not after ten minutes on the Mac.
+  apple-key:
+    if: inputs.testflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node app/ios/testflight.cjs check
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+
   simulator:
+    needs: apple-key
+    if: ${{ !failure() && !cancelled() }} # apple-key is skipped on ordinary runs
     runs-on: ${{ inputs.runner || 'xcode-27' }} # the Xcode on David's Mac; older ones accept settings it rejects
     timeout-minutes: 40
     steps:

@@ -1,10 +1,11 @@
 // Sends the archived iPhone app to TestFlight. Run by .github/workflows/ios.yml.
 //
+//   node testflight.cjs check             test the key and the app's setup with Apple, change nothing
 //   node testflight.cjs prepare ARCHIVE   put the app's permissions into an unsigned archive
 //   node testflight.cjs upload ARCHIVE    sign with Apple's cloud certificate and upload (macOS)
 //   node testflight.cjs invite BUILD      wait for Apple to process it, then add the owner as a tester
 //
-// upload and invite need an App Store Connect API key with the Admin role (Apple
+// All but prepare need an App Store Connect API key with the Admin role (Apple
 // allows cloud signing for nothing less): ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY
 // (the text of the .p8 file). They are GitHub Actions secrets; never commit them.
 const { execFileSync } = require('node:child_process');
@@ -87,16 +88,22 @@ function prepare(archive) {
   console.log('The archive is ready to sign');
 }
 
-async function upload(archive) {
+// Finds the developer team, and stops early if the app isn't set up to be sent.
+async function check() {
   const app = await findApp();
   const ids = await api('GET', `bundleIds?filter[identifier]=${BUNDLE_ID}&include=bundleIdCapabilities&limit=200`);
   const id = ids.data.find((b) => b.attributes.identifier === BUNDLE_ID);
   if (!id) throw new Error(`The developer account has no app ID ${BUNDLE_ID}`);
-  const team = id.attributes.seedId;
   const has = (ids.included || []).map((c) => c.attributes.capabilityType);
-  console.log(`App: ${app.attributes.name}. Turned on for its ID: ${has.join(', ') || 'nothing'}`);
+  console.log(`The key works. App: ${app.attributes.name}. Turned on for its ID: ${has.join(', ') || 'nothing'}`);
   if (!has.includes('APPLE_ID_AUTH')) throw new Error('Sign in with Apple is not turned on for the app ID');
+  const packs = await api('GET', `apps/${app.id}/inAppPurchasesV2?limit=50`);
+  for (const p of packs.data) console.log(`Coin pack ${p.attributes.productId}: ${p.attributes.state}`);
+  return id.attributes.seedId;
+}
 
+async function upload(archive) {
+  const team = await check();
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'testflight-'));
   const key = path.join(work, 'key.p8');
   fs.writeFileSync(key, privateKey(), { mode: 0o600 });
@@ -126,11 +133,6 @@ async function upload(archive) {
 
 async function invite(build) {
   const app = await findApp();
-
-  // What the shop will be able to sell.
-  const packs = await api('GET', `apps/${app.id}/inAppPurchasesV2?limit=50`);
-  for (const p of packs.data) console.log(`Coin pack ${p.attributes.productId}: ${p.attributes.state}`);
-
   let state;
   for (let i = 0; i < 60 && state !== 'VALID'; i++) {
     if (i) await new Promise((r) => setTimeout(r, 30000));
@@ -174,9 +176,9 @@ module.exports = { privateKey };
 
 if (require.main === module) {
   const [, , command, arg] = process.argv;
-  const commands = { prepare, upload, invite };
-  if (!commands[command] || !arg) {
-    console.error('Usage: testflight.cjs prepare|upload ARCHIVE, or invite BUILD');
+  const commands = { check, prepare, upload, invite };
+  if (!commands[command] || (!arg && command !== 'check')) {
+    console.error('Usage: testflight.cjs check, prepare|upload ARCHIVE, or invite BUILD');
     process.exit(2);
   }
   Promise.resolve().then(() => commands[command](arg)).catch((e) => {

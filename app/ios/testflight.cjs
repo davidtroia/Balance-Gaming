@@ -51,6 +51,13 @@ function token() {
   return `${text}.${sig.toString('base64url')}`;
 }
 
+// Says what shape each pasted ID has, without printing it.
+function describeIds() {
+  const shape = (v) => (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v) ? 'an Issuer ID'
+    : /^[A-Z0-9]{10}$/.test(v) ? 'a Key ID' : `neither kind of ID (${v.length} characters)`);
+  return `ASC_ISSUER_ID looks like ${shape(need('ASC_ISSUER_ID'))}; ASC_KEY_ID looks like ${shape(need('ASC_KEY_ID'))}`;
+}
+
 async function api(method, url, body) {
   const res = await fetch(`https://api.appstoreconnect.apple.com/v1/${url}`, {
     method,
@@ -61,6 +68,7 @@ async function api(method, url, body) {
   if (!res.ok) {
     const errors = (() => { try { return JSON.parse(text).errors; } catch { return null; } })();
     const why = errors ? errors.map((e) => `${e.code}: ${e.detail}`).join('; ') : text.slice(0, 300);
+    if (res.status === 401) console.log(describeIds());
     throw new Error(`Apple refused ${method} ${url.split('?')[0]} (${res.status}): ${why}`);
   }
   return text ? JSON.parse(text) : {};

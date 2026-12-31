@@ -312,11 +312,15 @@ export function duckTheme(ms) {
 
 // ---------- host voice and crowd ----------
 
-// Lines read by the game-show host. They were generated with the Kokoro
-// text-to-speech model (Apache-2.0) and mastered with a little room reverb.
-// cheer.mp3 is a small crowd shouting, built the same way from many voices.
+// Lines read by the game-show host, "Clarence", an ElevenLabs voice (model
+// eleven_v4). goodtimes is a separate supplied recording that finishes the
+// welcome. Every line is mastered to about -17 LUFS, so no call-out jumps out
+// or gets lost and none needs its own level trim.
+// cheer.mp3 is a small crowd shouting, built from many Kokoro text-to-speech
+// voices (Apache-2.0).
 const VOICE = {
   welcome: new URL('./voice/welcome.mp3', import.meta.url).href,
+  goodtimes: new URL('./voice/goodtimes.mp3', import.meta.url).href,
   freespins: new URL('./voice/freespins.mp3', import.meta.url).href,
   retrigger: new URL('./voice/retrigger.mp3', import.meta.url).href,
   paradeover: new URL('./voice/paradeover.mp3', import.meta.url).href,
@@ -334,14 +338,6 @@ const VOICE = {
   maxwin: new URL('./voice/maxwin.mp3', import.meta.url).href,
   cheer: new URL('./voice/cheer.mp3', import.meta.url).href,
 };
-// Level trims in dB that bring every line to about -16.5 LUFS, measured with
-// ffmpeg's ebur128 filter, so no call-out jumps out or gets lost.
-const VOICE_TRIM_DB = {
-  welcome: -0.7, freespins: 0.8, retrigger: 3, paradeover: -0.1, holdwin: 2.6, totalwin: 0.4,
-  bigwin: 0.7, megawin: -0.3, epicwin: 0.3, legendary: -1.3, krewe: 0, mini: 1.9, minor: 0.3,
-  major: 0.6, grand: 1, maxwin: -0.3,
-};
-const trim = (name) => 10 ** ((VOICE_TRIM_DB[name] ?? 0) / 20);
 const clips = {};
 let speaking = null;
 
@@ -380,13 +376,22 @@ export async function say(name) {
   try { speaking?.stop(); } catch { /* already finished */ }
   const src = ctx.createBufferSource();
   const g = ctx.createGain();
-  g.gain.value = 1.1 * trim(name);
+  g.gain.value = 1.1;
   src.buffer = buffer;
   src.connect(g).connect(master);
   src.start();
   speaking = src;
   duckTheme(buffer.duration * 1000 + 400);
   return buffer.duration * 1000;
+}
+
+// Two lines back to back. The second is dropped if the host has moved on to
+// another call-out in the meantime, such as a win on a quick first spin.
+export async function sayInTurn(first, second, gapMs = 200) {
+  const ms = await say(first);
+  if (!ms) return;
+  const mine = speaking;
+  setTimeout(() => { if (speaking === mine) say(second); }, ms + gapMs);
 }
 
 // Applause is rendered offline once, from hundreds of tiny noise-burst claps

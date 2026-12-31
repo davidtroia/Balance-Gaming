@@ -43,15 +43,17 @@ read -r phone name < <(jq -r '[.devices | to_entries[] | select(.key | test("iOS
 say "phone: $name ($phone)"
 
 sim 180 boot "$phone" || fail "the phone did not start"
-up=
-for _ in $(seq 40); do
-  sim 20 spawn "$phone" launchctl print system && grep -q com.apple.springboard.services "$tmp" && { up=1; break; }
-  sleep 5
-done
-[ "$up" ] || fail "the home screen never came up"
-
-sim 180 install "$phone" "$app" || fail "the app did not install"
-sim 120 launch "$phone" "$id" || fail "the app did not open"
+# A new phone takes minutes to settle and refuses work until then, so keep asking.
+insist() {
+  local what=$1; shift
+  for _ in $(seq 8); do
+    sim 120 "$@" && return
+    sleep 10
+  done
+  fail "the app did not $what"
+}
+insist install install "$phone" "$app"
+insist open launch "$phone" "$id"
 sleep 40
 sim 60 io "$phone" screenshot launch.png || fail "no screenshot"
 sim 60 spawn "$phone" launchctl list || fail "can't list what is running"

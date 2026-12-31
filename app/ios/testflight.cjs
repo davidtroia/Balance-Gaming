@@ -106,7 +106,17 @@ async function check() {
   console.log(`The key works. App: ${app.attributes.name}. Turned on for its ID: ${has.join(', ') || 'nothing'}`);
   if (!has.includes('APPLE_ID_AUTH')) throw new Error('Sign in with Apple is not turned on for the app ID');
   const packs = await api('GET', `apps/${app.id}/inAppPurchasesV2?limit=50`);
-  for (const p of packs.data) console.log(`Coin pack ${p.attributes.productId}: ${p.attributes.state}`);
+  for (const p of packs.data) {
+    const { productId, state } = p.attributes;
+    let missing = '';
+    if (state === 'MISSING_METADATA') {
+      const parts = { inAppPurchaseLocalizations: 'name and description', appStoreReviewScreenshot: 'review picture', iapPriceSchedule: 'price', inAppPurchaseAvailability: 'countries' };
+      const full = await api('GET', `../v2/inAppPurchases/${p.id}?include=${Object.keys(parts).join(',')}`);
+      missing = Object.entries(parts).filter(([k]) => ![full.data.relationships[k]?.data].flat().filter(Boolean).length).map(([, v]) => v);
+      missing = `, missing: ${missing.join(', ') || 'nothing obvious'}`;
+    }
+    console.log(`Coin pack ${productId}: ${state}${missing}`);
+  }
   return id.attributes.seedId;
 }
 

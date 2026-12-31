@@ -37,8 +37,6 @@
   --tile: #f3efe4;
   --tile-lo: #ddd6c4;
   --cobalt: #1f469f;
-  --cobalt-lo: #142f6e;
-  --grout: #8b877d;
   --pin: #d2a630;
   --deep-blue: #0a1434;
   /* One grotesque family across the game: normal width for words, extra
@@ -78,60 +76,42 @@ body.hw .street { filter: brightness(.65); }
   display: grid; gap: 14px;
 }
 
-.marquee { position: relative; justify-self: center; display: grid; justify-items: center; margin-top: 18px; }
+.marquee { position: relative; justify-self: center; display: grid; justify-items: center; }
 .crest { width: 44px; height: 44px; fill: url(#gFrame); filter: drop-shadow(0 0 10px rgba(240, 194, 74, .7)) drop-shadow(0 3px 2px #000); }
-.marquee .crest { position: absolute; top: -26px; z-index: 2; }
-/* New Orleans skyline silhouette rising behind the street-tile logo:
-   the bridge, the CBD towers, the Superdome and the Cathedral. */
-.marquee .skyline { position: absolute; z-index: 0; left: 50%; bottom: 8%; translate: -50% 0; width: clamp(320px, 74vw, 820px); height: auto; aspect-ratio: 5 / 1; pointer-events: none;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  filter: drop-shadow(0 0 10px rgba(150, 70, 220, .55)); }
 .marquee .logo { position: relative; z-index: 1; }
-.logo { margin: 0; }
 .marquee .logo { --tw: clamp(20px, min(3.5vw, 3.3svh), 40px); }
+body.fitted .marquee .logo { --tw: 26px; margin-top: 14px; }
 
 /* ---------- sidewalk street-name tiles ----------
-   The New Orleans corner inlays: 4 by 6 inch encaustic tiles, one letter
-   each, cobalt clay inlaid in a white body, with a thin yellow pinstripe
-   groove around the letter, set in grey grout inside a band of blue tiles. */
+   The New Orleans corner inlays, one 4 by 6 inch glazed tile per letter,
+   rendered in Blender (tools/tiles) and bedded in mortar. They hang on a
+   gold-railed panel of the Quarter at night. The logo adds the jeweled crest. */
 .tiles {
-  --tw: clamp(24px, calc((100vw - 64px) / (var(--n, 10) + 1.4)), 66px);
-  --g: max(2px, calc(var(--tw) * .07));
-  display: inline-block; margin: 0; padding: calc(var(--tw) * .3);
-  border-radius: 4px; font-size: 0; line-height: 0;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 calc(var(--tw) * .62), var(--grout) 0 calc(var(--tw) * .62 + var(--g))),
-    linear-gradient(180deg, #2b58bb, var(--cobalt) 45%, var(--cobalt-lo));
-  box-shadow: 0 0 0 var(--g) var(--grout), 0 0 0 calc(var(--g) + 2px) rgba(0, 0, 0, .55), 0 10px 26px rgba(0, 0, 0, .7), 0 0 34px rgba(240, 194, 74, .3);
+  --tw: clamp(22px, calc((100vw - 64px) / (var(--n, 10) + 2.1)), 66px);
+  --g: max(1px, calc(var(--tw) * .045));
+  position: relative; display: inline-block; margin: 0; padding: calc(var(--tw) * .3) calc(var(--tw) * .34) calc(var(--tw) * .34); font-size: 0; line-height: 0;
+  border: solid calc(var(--tw) * .3); border-image: url(img/sign-rail.webp) 30 / calc(var(--tw) * .3) stretch;
+  background: linear-gradient(rgba(10, 2, 22, .12), rgba(10, 2, 22, .28)), url(img/sign-night.webp) center 60% / cover, #12041f; background-clip: padding-box;
+  box-shadow: 0 1px 0 rgba(255, 226, 150, .35), 0 6px 10px rgba(0, 0, 0, .55), 0 18px 34px rgba(0, 0, 0, .6), 0 0 44px rgba(130, 60, 210, .45);
 }
-.tile-field { display: grid; gap: var(--g); }
-.tile-word { padding: var(--g); background: var(--grout); border-radius: 2px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .35); }
-.tile-row { display: flex; justify-content: center; gap: calc(var(--tw) * .45); }
-.tile-word { display: flex; gap: var(--g); }
+/* The rail throws its shadow onto the panel. */
+.tiles::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 calc(var(--tw) * .12) calc(var(--tw) * .22) rgba(0, 0, 0, .75), inset calc(var(--tw) * .06) 0 calc(var(--tw) * .16) rgba(0, 0, 0, .5); }
+.tile-field { position: relative; z-index: 1; display: grid; gap: calc(var(--tw) * .16); }
+.tile-row { display: flex; justify-content: center; gap: calc(var(--tw) * .4); }
+.tile-word {
+  display: flex; gap: var(--g); padding: calc(var(--tw) * .07); border-radius: calc(var(--tw) * .07);
+  background: url(img/grout.webp) 0 0 / 120px;
+  box-shadow: inset 0 0 calc(var(--tw) * .1) rgba(0, 0, 0, .7), 0 calc(var(--tw) * .02) 0 rgba(255, 230, 190, .28), 0 calc(var(--tw) * .08) calc(var(--tw) * .16) rgba(0, 0, 0, .85), 0 calc(var(--tw) * .2) calc(var(--tw) * .4) rgba(0, 0, 0, .6);
+}
 .t {
-  position: relative; display: grid; place-items: center; width: var(--tw); height: calc(var(--tw) * 1.5);
-  rotate: var(--r, 0deg); border-radius: 1.5px; overflow: hidden;
-  background:
-    radial-gradient(ellipse 60% 40% at 30% 80%, rgba(110, 92, 58, calc(.12 + var(--w) * .22)), transparent 70%),
-    radial-gradient(ellipse 120% 35% at 50% 104%, rgba(70, 58, 36, .38), transparent 70%),
-    radial-gradient(ellipse 30% 90% at -4% 50%, rgba(70, 58, 36, .22), transparent 70%),
-    linear-gradient(170deg, #f6f0de, #e9e1cb 45%, #cfc4a8);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 0 rgba(0, 0, 0, .2), inset 1px 0 0 rgba(255, 255, 255, .4), 0 1px 1px rgba(0, 0, 0, .35);
+  display: block; width: var(--tw); height: calc(var(--tw) * 1.5); rotate: var(--r, 0deg);
+  background: url(img/letter-tiles.webp) calc(var(--c) * 100% / 7) calc(var(--l) * 100% / 5) / 800% 600%;
+  filter: drop-shadow(calc(var(--tw) * .015) calc(var(--tw) * .04) calc(var(--tw) * .025) rgba(12, 6, 10, .85));
 }
-/* Weathering: grime grain on every tile, hairline cracks on some, and a
-   chipped corner here and there showing the grout behind. */
-.t::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 60%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%273%27 seed=%274%27/%3E%3CfeColorMatrix values=%270 0 0 0 .33  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -1.6 .95%27/%3E%3C/filter%3E%3Crect width=%2740%27 height=%2760%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") center / cover; mix-blend-mode: multiply; opacity: .3; }
-.t.c1::after { background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 60%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 14 L7 17 L11 15 L17 21 L22 20 L27 27 L26 31 M17 21 L16 28 L19 33%27 fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.7%27 stroke-width=%271.1%27 transform=%27translate(.5 .6)%27/%3E%3Cpath d=%27M0 14 L7 17 L11 15 L17 21 L22 20 L27 27 L26 31 M17 21 L16 28 L19 33%27 fill=%27none%27 stroke=%27%233a3328%27 stroke-opacity=%27.85%27 stroke-width=%27.75%27 stroke-linejoin=%27bevel%27/%3E%3C/svg%3E") center / 100% 100%, url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 60%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%273%27 seed=%274%27/%3E%3CfeColorMatrix values=%270 0 0 0 .33  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -1.6 .95%27/%3E%3C/filter%3E%3Crect width=%2740%27 height=%2760%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") center / cover; opacity: .75; }
-.t.c2::after { background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 60%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M40 38 L33 36 L29 41 L24 40 L19 47 L20 53 L15 60 M29 41 L31 48%27 fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.7%27 stroke-width=%271.1%27 transform=%27translate(.5 .6)%27/%3E%3Cpath d=%27M40 38 L33 36 L29 41 L24 40 L19 47 L20 53 L15 60 M29 41 L31 48%27 fill=%27none%27 stroke=%27%233a3328%27 stroke-opacity=%27.85%27 stroke-width=%27.75%27 stroke-linejoin=%27bevel%27/%3E%3C/svg%3E") center / 100% 100%, url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 60%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%273%27 seed=%274%27/%3E%3CfeColorMatrix values=%270 0 0 0 .33  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -1.6 .95%27/%3E%3C/filter%3E%3Crect width=%2740%27 height=%2760%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") center / cover; opacity: .75; }
-.t.c3::after { background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 60%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M12 0 L14 6 L12 11 L17 16 L16 22 M14 6 L20 8 L23 5%27 fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.7%27 stroke-width=%271.1%27 transform=%27translate(.5 .6)%27/%3E%3Cpath d=%27M12 0 L14 6 L12 11 L17 16 L16 22 M14 6 L20 8 L23 5%27 fill=%27none%27 stroke=%27%233a3328%27 stroke-opacity=%27.85%27 stroke-width=%27.75%27 stroke-linejoin=%27bevel%27/%3E%3C/svg%3E") center / 100% 100%, url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 60%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%273%27 seed=%274%27/%3E%3CfeColorMatrix values=%270 0 0 0 .33  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -1.6 .95%27/%3E%3C/filter%3E%3Crect width=%2740%27 height=%2760%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") center / cover; opacity: .75; }
-.t.chip-tr { clip-path: polygon(0 0, 78% 0, 86% 5%, 100% 9%, 100% 100%, 0 100%); }
-.t.chip-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%, 12% 95%, 0 91%); }
-.t::before { content: ""; position: absolute; inset: 8% 9%; border: max(1px, calc(var(--tw) * .035)) solid var(--pin); border-radius: 1px; opacity: .85; }
-.t b {
-  position: relative; font: 400 calc(var(--tw) * .9) / 1 'MayhemStreetWeathered', var(--show); color: var(--cobalt);
-  text-shadow: 0 0 .5px var(--cobalt), 0 1px 0 rgba(255, 255, 255, .5);
-  opacity: calc(.96 - var(--w) * .16);
+.logo { margin-top: calc(var(--tw) * 1.5); }
+.logo::before {
+  content: ""; position: absolute; z-index: 2; left: 50%; bottom: calc(100% - var(--tw) * .2); translate: -50% 0; width: calc(var(--tw) * 3); aspect-ratio: 560 / 388;
+  background: url(img/sign-crest.webp) center / contain no-repeat; filter: drop-shadow(0 calc(var(--tw) * .06) calc(var(--tw) * .08) rgba(0, 0, 0, .85));
 }
 
 .stage { display: grid; grid-template-columns: minmax(170px, 21%) 1fr; gap: 16px; align-items: center; }
@@ -392,10 +372,9 @@ body.high-limit .machine::after {
 .intro { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: radial-gradient(ellipse at 50% 40%, rgba(58, 16, 96, .9), rgba(8, 1, 14, .97)); }
 .intro[hidden] { display: none; }
 .intro-card { max-width: 580px; text-align: center; display: grid; gap: 14px; justify-items: center; animation: slam .8s cubic-bezier(.2, 1.4, .4, 1) both; }
-.intro-card .crest { width: 54px; height: 54px; }
 .intro-kicker::before, .intro-kicker::after { content: " \269C "; color: var(--gold); }
 .intro-kicker { margin: 0; font: 800 12px var(--ui); letter-spacing: .3em; text-transform: uppercase; color: var(--gold-hi); opacity: .75; }
-.intro .logo { --tw: clamp(24px, calc((100vw - 70px) / 11.4), 48px); }
+.intro .logo { --tw: clamp(22px, calc((100vw - 70px) / 11.6), 48px); }
 .story { margin: 0; font-size: 16px; line-height: 1.6; max-width: 46ch; color: #f4e8ff; text-shadow: 0 1px 2px #000; text-wrap: pretty; }
 .start {
   cursor: pointer; padding: 16px 34px; margin-bottom: 7px; border-radius: 14px; border: 0; font: 400 16px var(--show); letter-spacing: .06em; text-transform: uppercase; color: #2a0b45;
@@ -515,6 +494,11 @@ body.fitted .corner.bl { bottom: -18px; left: -14px; } body.fitted .corner.br { 
 body.fitted .reels { gap: 3px; }
 body.fitted .parade { grid-template-columns: 1fr auto; }
 body.fitted .parade-label { display: none; }
+/* Free Spins adds the multiplier meter. Lift the message bar into the open
+   space above it by the meter's height, so the reels stay where they were and
+   the 18+ line under the controls stays on screen. */
+body.fitted .parade { margin-bottom: 8px; }
+body.fitted .machine:has(> .parade:not([hidden])) { margin-top: -27px; }
 body.fitted .controls { grid-template-columns: 1fr 1fr; justify-items: center; }
 body.fitted .bet { grid-column: 1; }
 body.fitted .spin { grid-column: 2; grid-row: 2 / span 2; width: 140px; }
@@ -532,17 +516,32 @@ body.fitted .cabinet { margin: 0 auto; max-width: none; box-sizing: border-box; 
 @media (max-height: 500px) {
   .intro { padding: 10px; }
   .intro-card { gap: 6px; }
-  .intro-card .crest { width: 32px; height: 32px; }
   .intro .logo { --tw: clamp(18px, 5.2vh, 30px); }
   .intro-card p:not(.intro-kicker):not(.intro-note) { font-size: 13px; margin: 0; }
 }
-body.fitted .marquee .skyline { width: 430px; bottom: 0; }
 @media (max-height: 860px) { .window { --s: .2; } }
 
 /* Studio branding: a large mark on the start screen, a quiet one under the
    game and in the guide, where operators expect to find the studio credit. */
-.studio-logo { display: block; width: clamp(120px, 34vw, 190px); height: auto; margin: 4px auto 10px; }
-.studio-mark { display: block; width: 96px; height: auto; margin: 6px auto 0; opacity: .7; }
+.studio-logo { display: block; width: clamp(130px, min(40vw, 22svh), 200px); height: auto; margin: 2px auto 6px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .55)); }
+.studio-mark { display: block; width: 104px; height: auto; margin: 6px auto 0; opacity: .9; }
 .guide-studio { display: grid; justify-items: center; gap: 4px; margin: 14px 0 6px; font: 600 11px var(--ui); opacity: .8; }
+.guide-studio .studio-mark { width: 88px; opacity: 1; }
 body.fitted > .cabinet .studio-mark { display: none; }
-@media (max-height: 500px) { .studio-logo { width: 84px; margin: 0 auto 4px; } }
+@media (max-height: 500px) { .studio-logo { width: 74px; margin: 0 auto; } }
+
+/* Studio opening (opening.js): the backdrop matches the app's launch screen,
+   then goes black behind the logo. The stage has no wrapper of its own to
+   blend against, so the film screens over the real page. */
+.opening { display: contents; }
+.opening-back { position: fixed; inset: 0; z-index: 60; background: #000; animation: opening-dim .35s both, opening-clear .3s 8s forwards; transition: opacity .75s ease-in-out; }
+.opening-stage { position: fixed; z-index: 61; left: 50%; top: 50%; width: min(100vw, 100svh, 720px); aspect-ratio: 1; translate: -50% -50%; mix-blend-mode: screen; pointer-events: none; animation: opening-in .35s both, opening-clear .3s 8s forwards; transition: opacity .1s linear; }
+.opening-stage img { position: absolute; left: 18.43%; top: 21.29%; width: 67.16%; height: auto; }
+.opening-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.opening video { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.opening.reveal .opening-back { opacity: 0; pointer-events: none; }
+.opening.gone .opening-back, .opening.gone .opening-stage { opacity: 0 !important; transition: opacity .4s; pointer-events: none; }
+.opening-on .intro-card { animation: none; opacity: 0; }
+@keyframes opening-dim { from { background: #1a0933; } }
+@keyframes opening-in { from { opacity: 0; } }
+@keyframes opening-clear { to { opacity: 0; visibility: hidden; } }

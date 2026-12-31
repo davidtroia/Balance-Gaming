@@ -62,25 +62,12 @@ jobs:
       # SDK must use the scene life cycle.
       - name: Open the app on a simulated iPhone
         working-directory: app/ios/App
-        timeout-minutes: 10
-        run: |
-          set -x
-          id=com.balancedigital.mardigrasmayhem
-          phone=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS-[0-9]+-[0-9]+$")) | {v: (.key | split("iOS-")[1] | split("-") | map(tonumber)), p: .value[] | select(.name | startswith("iPhone"))}] | max_by(.v).p.udid')
-          xcrun simctl list devices available | grep -E "^-- iOS|$phone"
-          xcrun simctl boot "$phone"
-          # `simctl bootstatus` can hang on these machines, so ask until it is up.
-          for i in $(seq 30); do
-            [ "$(xcrun simctl getenv "$phone" HOME 2>/dev/null)" ] && xcrun simctl spawn "$phone" launchctl print system 2>/dev/null | grep -q com.apple.springboard.services && break
-            sleep 5
-          done
-          xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$phone" $id
-          sleep 40
-          xcrun simctl io "$phone" screenshot launch.png
-          xcrun simctl spawn "$phone" launchctl list | grep "$id"
+        timeout-minutes: 15
+        run: ../open-on-simulator.sh build/Build/Products/Debug-iphonesimulator/App.app
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: launch-screenshot
-          path: app/ios/App/launch.png
+          path: |
+            app/ios/App/launch.png
+            app/ios/App/launch.log

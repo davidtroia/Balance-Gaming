@@ -5,7 +5,7 @@ import * as C from '../engine/config.js';
 import { buildReels, playRound } from '../engine/engine.js';
 import { cryptoRng, seededRng } from '../engine/rng.js';
 import { symbolSvg, SVG_DEFS } from './art.js';
-import { unlock, sfx, reelTicker, setMuted, isMuted, startTheme, setMood, duckTheme, say, applause, preloadVoices, fanfare, stopFanfare, prefetchMusic } from './audio.js';
+import { unlock, sfx, reelTicker, setMuted, isMuted, startTheme, setMood, duckTheme, say, sayInTurn, applause, preloadVoices, fanfare, stopFanfare, prefetchMusic } from './audio.js';
 import { startConfetti, createOverlay } from './fx.js';
 import { line } from './lines.js';
 // The edition module decides how play money works: the demo refills play
@@ -654,7 +654,7 @@ $('startBtn').addEventListener('click', () => {
   sfx.featureStart();
   startTheme();
   preloadVoices();
-  say('welcome');
+  sayInTurn('welcome', 'goodtimes');
   $('intro').hidden = true;
   $('spin').focus();
   E.started(game);

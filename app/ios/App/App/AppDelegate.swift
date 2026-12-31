@@ -7,7 +7,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // The web view hides the real iOS version, so the Coin Shop's error log
+        // reads it from here (Capacitor Preferences key "osVersion").
+        UserDefaults.standard.set(UIDevice.current.systemVersion, forKey: "CapacitorStorage.osVersion")
         return true
     }
 

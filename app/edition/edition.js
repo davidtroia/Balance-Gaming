@@ -137,6 +137,16 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="ed-toast" id="edToast" role="status" aria-live="polite" hidden><span id="edToastKicker"></span><b id="edToastAmount"></b></div>
 `);
 
+// Everything under a panel's title scrolls in its own box, so long text stops
+// inside the gold frame instead of running over it.
+for (const sheet of document.querySelectorAll('.ed-sheet:not(.ed-doc)')) {
+  const header = sheet.querySelector('header');
+  const body = document.createElement('div');
+  body.className = 'ed-body';
+  while (header.nextSibling) body.append(header.nextSibling);
+  sheet.append(body);
+}
+
 $('startBtn').insertAdjacentHTML('afterend', '<p class="ed-conn" id="edConn" role="status" hidden></p>');
 
 // ---------- wallet state ----------
@@ -300,6 +310,7 @@ let buying = false;
 function shopNote(msg) {
   $('edStoreStatus').hidden = !msg;
   $('edStoreStatus').textContent = msg || '';
+  if (msg) $('edStore').querySelector('.ed-body').scrollTop = 0;
 }
 let packRetryAt = 0;
 function openStore() {

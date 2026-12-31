@@ -17,10 +17,10 @@ say() { echo "$(date +%T) $*" | tee -a "$out"; }
 # sim SECONDS ARGS...: run simctl with a time limit; its output is in $tmp.
 tmp=$(mktemp)
 sim() {
-  local limit=$1; shift
+  local limit=$1 began=$SECONDS; shift
   perl -e 'alarm shift; exec @ARGV' "$limit" xcrun simctl "$@" > "$tmp" 2>&1 < /dev/null
   local code=$?
-  say "simctl $1 -> $code"
+  say "simctl $1 -> $code after $((SECONDS - began))s"
   return $code
 }
 
@@ -43,11 +43,13 @@ read -r phone name < <(jq -r '[.devices | to_entries[] | select(.key | test("iOS
 say "phone: $name ($phone)"
 
 sim 180 boot "$phone" || fail "the phone did not start"
-# A new phone takes minutes to settle and refuses work until then, so keep asking.
+# A new phone spends its first minutes setting itself up and keeps the machine
+# busy, so give each step long enough to finish, and a second go.
 insist() {
   local what=$1; shift
-  for _ in $(seq 8); do
-    sim 120 "$@" && return
+  for _ in 1 2; do
+    sim 400 "$@" && return
+    say "load:$(uptime | sed 's/.*averages*://'); busiest: $(ps -Aceo pcpu,comm -r | sed -n 2,5p | tr -s ' \n' ' ')"
     sleep 10
   done
   fail "the app did not $what"

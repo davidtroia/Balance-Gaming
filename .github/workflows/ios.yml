@@ -82,19 +82,6 @@ jobs:
           test -n "$resolved"
           cat $resolved
           ! grep -iE 'facebook|googlesignin' $resolved
-      # A build can pass and still crash at launch: apps built with the iOS 27
-      # SDK must use the scene life cycle.
-      - name: Open the app on a simulated iPhone
-        working-directory: app/ios/App
-        timeout-minutes: 15
-        run: ../open-on-simulator.sh build/Build/Products/Debug-iphonesimulator/App.app
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: launch-screenshot
-          path: |
-            app/ios/App/launch.png
-            app/ios/App/launch.log
       - name: Send to TestFlight
         if: inputs.testflight
         working-directory: app/ios/App
@@ -103,11 +90,43 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY: ${{ secrets.ASC_KEY }}
         run: node ../testflight.cjs upload build/App.xcarchive
+      - run: ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app /tmp/simulator-app.zip
+        working-directory: app/ios/App
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-app
+          path: /tmp/simulator-app.zip
+          retention-days: 5
+
+  # A build can pass and still crash at launch: apps built with the iOS 27 SDK
+  # must use the scene life cycle. Nobody is invited to a build that fails here.
+  launch:
+    needs: simulator
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+      - run: ditto -x -k simulator-app.zip .
+      - name: Open the app on a simulated iPhone
+        timeout-minutes: 30
+        run: app/ios/open-on-simulator.sh App.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        timeout-minutes: 3
+        with:
+          name: launch-screenshot
+          path: |
+            launch.png
+            launch.log
 
   # Waiting for Apple is cheap here and costs 10x on the Mac.
   invite:
     if: inputs.testflight
-    needs: simulator
+    needs: [simulator, launch]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

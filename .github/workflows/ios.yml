@@ -10,6 +10,10 @@ on:
       runner:
         description: Machine to build on (macos-26 has the older Xcode 26)
         default: xcode-27
+      testflight:
+        description: Also send the app to TestFlight
+        type: boolean
+        default: false
   push:
     paths:
       - 'app/ios/**'
@@ -48,9 +52,11 @@ jobs:
         working-directory: app/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
-          exit ${PIPESTATUS[0]}
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            -derivedDataPath build CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO archive | tail -40
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          node ../testflight.cjs prepare build/App.xcarchive
       - name: Check no Facebook or Google SDK is in the app
         working-directory: app/ios/App
         run: |
@@ -71,3 +77,28 @@ jobs:
           path: |
             app/ios/App/launch.png
             app/ios/App/launch.log
+      - name: Send to TestFlight
+        if: inputs.testflight
+        working-directory: app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: node ../testflight.cjs upload build/App.xcarchive
+
+  # Waiting for Apple is cheap here and costs 10x on the Mac.
+  invite:
+    if: inputs.testflight
+    needs: simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node app/ios/testflight.cjs invite ${{ github.run_number }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}

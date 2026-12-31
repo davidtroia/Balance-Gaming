@@ -103,10 +103,11 @@ jobs:
           retention-days: 5
 
   # A build can pass and still crash at launch: apps built with the iOS 27 SDK
-  # must use the scene life cycle. Nobody is invited to a build that fails here.
+  # must use the scene life cycle. By hand only (app_from_run) for now: every try
+  # so far froze GitHub's Mac until it was cancelled, at 10x minutes. Until that
+  # is solved, a TestFlight build has to be opened on a real iPhone.
   launch:
-    needs: simulator
-    if: ${{ !cancelled() && (needs.simulator.result == 'success' || inputs.app_from_run) }} # runs though apple-key was skipped
+    if: inputs.app_from_run
     runs-on: ${{ inputs.runner || 'xcode-27' }}
     timeout-minutes: 20
     permissions:
@@ -134,8 +135,8 @@ jobs:
 
   # Waiting for Apple is cheap here and costs 10x on the Mac.
   invite:
-    if: ${{ !cancelled() && (inputs.invite_build || (inputs.testflight && needs.launch.result == 'success')) }}
-    needs: [simulator, launch]
+    if: ${{ !cancelled() && (inputs.invite_build || (inputs.testflight && needs.simulator.result == 'success')) }}
+    needs: simulator
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

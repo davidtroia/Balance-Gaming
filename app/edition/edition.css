@@ -28,7 +28,7 @@
 .controls .meter:has(#balance) { cursor: pointer; }
 
 /* full-screen 18+ gate */
-.ed-gate { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at 50% 40%, rgba(58, 16, 96, .97), rgba(8, 1, 14, .99)); }
+.ed-gate { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom)); background: radial-gradient(ellipse at 50% 40%, rgba(58, 16, 96, .97), rgba(8, 1, 14, .99)); }
 .ed-card { max-width: 460px; text-align: center; display: grid; gap: 12px; justify-items: center; }
 .ed-card .crest { width: 46px; height: 46px; fill: var(--gold); }
 .ed-card h2 { margin: 0; font: 400 clamp(24px, 6vw, 34px) / 1.1 var(--show); color: var(--gold); }
@@ -49,7 +49,7 @@
 
 /* sheets (dialogs) */
 .ed-sheet {
-  width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 16px 18px 20px; border-radius: 20px;
+  top: var(--safe-top); width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px - var(--safe-top)); overflow: auto; padding: 16px 18px 20px; border-radius: 20px;
   color: var(--ink); background: linear-gradient(180deg, #2a0f4a, #12041f 60%); border: 2px solid var(--gold);
   box-shadow: 0 0 0 4px #4a1680, 0 20px 60px rgba(0, 0, 0, .8);
 }
@@ -101,7 +101,7 @@
 .ed-history li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, .05); }
 .ed-history li.empty { display: block; opacity: .7; }
 
-.ed-doc { width: min(720px, calc(100vw - 24px)); height: calc(100dvh - 40px); display: none; }
+.ed-doc { width: min(720px, calc(100vw - 24px)); height: calc(100dvh - 40px - var(--safe-top)); display: none; }
 .ed-doc[open] { display: flex; flex-direction: column; }
 .ed-doc iframe { flex: 1; width: 100%; border: 0; border-radius: 10px; background: #fff; }
 
@@ -134,7 +134,7 @@ body.fitted .ed-bonus { min-width: 96px; padding: 0 10px; font-size: 12px; }
 
 /* connection notices */
 .ed-conn { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--gold-hi); }
-.ed-net { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 45; padding: 8px 14px; border-radius: 99px; background: rgba(20, 6, 34, .94); border: 1px solid var(--gold); font: 700 13px var(--ui); box-shadow: 0 6px 16px rgba(0, 0, 0, .5); }
+.ed-net { position: fixed; left: 50%; top: max(10px, var(--safe-top)); transform: translateX(-50%); z-index: 45; padding: 8px 14px; border-radius: 99px; background: rgba(20, 6, 34, .94); border: 1px solid var(--gold); font: 700 13px var(--ui); box-shadow: 0 6px 16px rgba(0, 0, 0, .5); }
 #edSaveSec[hidden] { display: none; }
 
 /* ---------- Coin Shop, hand-finished ---------- */

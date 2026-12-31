@@ -693,11 +693,17 @@ function fitPhone() {
   // would widen its viewport to fit and the measurement would be off.
   cab.style.zoom = ((innerWidth - 8) / PHONE_W).toFixed(4);
   cab.style.width = `${PHONE_W}px`;
-  const z = Math.min((innerWidth - 8) / PHONE_W, innerHeight / cab.scrollHeight);
+  const z = Math.min((innerWidth - 8) / PHONE_W, (innerHeight - parseFloat(getComputedStyle(document.body).paddingTop)) / cab.scrollHeight);
   cab.style.zoom = z.toFixed(4);
+  // Lines can wrap differently once zoomed; take back any few pixels too many.
+  const over = document.documentElement.scrollHeight - innerHeight;
+  if (over > 0) cab.style.zoom = (z * (1 - (over + 1) / innerHeight)).toFixed(4);
   sizeCells(); placeBulbs();
 }
 addEventListener('resize', fitPhone);
+// Show focus rings only while someone is using a keyboard.
+addEventListener('keydown', () => document.documentElement.classList.add('keys'), true);
+addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
 fitPhone();
 
 // Begin the base music download once the page itself has finished loading.

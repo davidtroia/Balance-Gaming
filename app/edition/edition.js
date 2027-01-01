@@ -357,7 +357,7 @@ $('edPacks').addEventListener('click', async (e) => {
     // The server checks the state, the spending limit and any break first.
     const check = await Cloud.canBuy(pack.id);
     if (!check.ok) { shopNote(check.message); return; }
-    const r = await IAP.buy(pack);
+    const r = await IAP.buy(pack, W?.purchases);
     if (r.cancelled) {
       shopNote('Purchase not completed. If you were charged, your coins will show up here shortly.');
       // If the store wrongly reported a completed purchase as cancelled, this

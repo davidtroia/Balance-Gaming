@@ -93,7 +93,8 @@ export async function switchPlayer(playerId) {
 
 // Opens the store's payment sheet. Resolves { cancelled: true } if the player
 // backs out, otherwise the wallet sync result { credited: [...], wallet }.
-export async function buy(pack) {
+// `known` is the wallet's purchase list from before this purchase.
+export async function buy(pack, known = []) {
   if (Cloud.mode === 'dev') return Cloud.devPurchase(pack.id);
   const product = products[pack.id];
   if (!product) throw new Cloud.WalletError('product', 'This pack is not available right now. Please try again later.');
@@ -117,17 +118,22 @@ export async function buy(pack) {
     const code = e?.code !== undefined && e?.code !== null ? ` (store code ${e.code})` : '';
     throw new Cloud.WalletError('store', `The App Store could not complete the purchase. If you were charged, your coins will show up here shortly; otherwise please try again in a few minutes.${code}`);
   }
-  return syncWithRetry();
+  return syncWithRetry(pack, known);
 }
 
-// RevenueCat can take a moment to see a brand-new transaction.
-export async function syncWithRetry() {
+// RevenueCat can take a moment to see a brand-new transaction. Its webhook can
+// also reach the server before the app asks: the coins are then in the wallet
+// already, with nothing left to credit, so look for the new purchase there too.
+async function syncWithRetry(pack, known) {
+  const before = new Set(known.filter((p) => p.product === pack.id).map((p) => p.at));
   let last = null;
   for (const wait of [0, 1500, 3000, 6000]) {
     if (wait) await new Promise((r) => setTimeout(r, wait));
     try {
       last = await Cloud.sync();
       if (last.credited.length) return last;
+      const added = last.wallet?.purchases?.find((p) => p.product === pack.id && !before.has(p.at));
+      if (added) return { ...last, credited: [{ coins: added.coins, name: added.name }] };
     } catch (e) { if (e.code === 'setup') throw e; }
   }
   return last || { credited: [], wallet: null };

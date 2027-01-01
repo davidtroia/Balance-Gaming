@@ -116,7 +116,7 @@ async function resolvePlayer(deps, ids) {
     for (let hop = 0; hop < 3; hop++) {
       const r = await deps.player(id).run('forward', null);
       if (r.error) break;
-      if (!r.ok) return id;
+      if (!r.ok) break; // not forwarded: does this wallet exist?
       id = r.ok;
     }
     const check = await deps.player(id).run('view', null);

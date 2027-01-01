@@ -5,9 +5,15 @@ main = "wallet/worker.js"
 compatibility_date = "2026-12-01"
 
 # Worker logs (Cloudflare dashboard > mgm-wallet > Logs). The app's store
-# problem reports (/v1/diag) land here.
+# problem reports (/v1/diag) land here. Per-request logs stay off: they would
+# keep each player's IP address and rough location, which the privacy policy
+# says we don't.
 [observability]
 enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
 
 [[durable_objects.bindings]]
 name = "WALLETS"

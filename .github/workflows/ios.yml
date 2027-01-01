@@ -18,6 +18,10 @@ on:
         description: Only repeat the launch check, on the app built by this run (its id)
       invite_build:
         description: Only invite the account owner to this TestFlight build number
+      listing:
+        description: Only list what the App Store page still needs (changes nothing)
+        type: boolean
+        default: false
   push:
     paths:
       - 'app/ios/**'
@@ -44,9 +48,24 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY: ${{ secrets.ASC_KEY }}
 
+  listing:
+    if: inputs.listing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node app/ios/testflight.cjs listing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+
   simulator:
     needs: apple-key
-    if: ${{ !failure() && !cancelled() && !inputs.app_from_run && !inputs.invite_build }} # apple-key is skipped on ordinary runs
+    if: ${{ !failure() && !cancelled() && !inputs.app_from_run && !inputs.invite_build && !inputs.listing }} # apple-key is skipped on ordinary runs
     runs-on: ${{ inputs.runner || 'xcode-27' }} # the Xcode on David's Mac; older ones accept settings it rejects
     timeout-minutes: 40
     steps:

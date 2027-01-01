@@ -1,6 +1,7 @@
 // Sends the archived iPhone app to TestFlight. Run by .github/workflows/ios.yml.
 //
 //   node testflight.cjs check             test the key and the app's setup with Apple, change nothing
+//   node testflight.cjs listing           list what the App Store page still needs, change nothing
 //   node testflight.cjs prepare ARCHIVE   put the app's permissions into an unsigned archive
 //   node testflight.cjs upload ARCHIVE    sign with Apple's cloud certificate and upload (macOS)
 //   node testflight.cjs invite BUILD      wait for Apple to process it, then add the owner as a tester
@@ -120,6 +121,66 @@ async function check() {
   return id.attributes.seedId;
 }
 
+// Reads the whole App Store page, so what's left before submission is a fact and
+// not a guess. Changes nothing.
+async function listing() {
+  await check();
+  const app = await findApp();
+  const get = async (url) => {
+    try { return (await api('GET', url)).data; } catch (e) { return `(${e.message.slice(0, 160)})`; }
+  };
+  const show = (label, v) => console.log(`${label}: ${v === null || v === undefined || v === '' ? 'EMPTY' : v}`);
+  const filled = (label, v) => show(label, v && `${String(v).length} characters`);
+  const list = (v) => (Array.isArray(v) ? v : []);
+
+  show('Main language', app.attributes.primaryLocale);
+  show('Content rights answer', app.attributes.contentRightsDeclaration);
+  for (const info of list(await get(`apps/${app.id}/appInfos`))) {
+    const a = info.attributes;
+    console.log(`\nApp information (${a.state || a.appStoreState})`);
+    show('Age rating', a.appStoreAgeRating);
+    const cat = await get(`appInfos/${info.id}/primaryCategory`);
+    show('Category', cat?.id);
+    const sub = await get(`appInfos/${info.id}/primarySubcategoryOne`);
+    show('Subcategory', sub?.id);
+    const age = await get(`appInfos/${info.id}/ageRatingDeclaration`);
+    show('Age questions answered', age?.attributes ? Object.entries(age.attributes).filter(([, v]) => v !== null && v !== false && v !== 'NONE').map(([k, v]) => `${k}=${v}`).join(', ') : String(age));
+    for (const l of list(await get(`appInfos/${info.id}/appInfoLocalizations`))) {
+      show(`${l.attributes.locale} name`, l.attributes.name);
+      show(`${l.attributes.locale} subtitle`, l.attributes.subtitle);
+      show(`${l.attributes.locale} privacy policy address`, l.attributes.privacyPolicyUrl);
+    }
+  }
+  for (const v of list(await get(`apps/${app.id}/appStoreVersions?limit=5`))) {
+    const a = v.attributes;
+    console.log(`\nVersion ${a.versionString} (${a.appVersionState || a.appStoreState})`);
+    show('Release', a.releaseType);
+    show('Copyright', a.copyright);
+    const build = await get(`appStoreVersions/${v.id}/build`);
+    show('Build chosen', build?.attributes?.version);
+    const rev = await get(`appStoreVersions/${v.id}/appStoreReviewDetail`);
+    const r = rev?.attributes || {};
+    filled('Notes for the reviewer', r.notes);
+    // The contact's own details stay out of the log.
+    show('Reviewer contact', ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail'].every((k) => r[k]) ? 'filled in' : '');
+    for (const l of list(await get(`appStoreVersions/${v.id}/appStoreVersionLocalizations`))) {
+      const t = l.attributes;
+      for (const k of ['description', 'keywords', 'promotionalText']) filled(`${t.locale} ${k}`, t[k]);
+      show(`${t.locale} support address`, t.supportUrl);
+      const sets = list(await get(`appStoreVersionLocalizations/${l.id}/appScreenshotSets?limit=50`));
+      if (!sets.length) show(`${t.locale} screenshots`, '');
+      for (const set of sets) show(`${t.locale} screenshots ${set.attributes.screenshotDisplayType}`, list(await get(`appScreenshotSets/${set.id}/appScreenshots?limit=20`)).length);
+    }
+  }
+  console.log('');
+  const price = await get(`apps/${app.id}/appPriceSchedule`);
+  show('App price', price?.id ? 'set' : String(price));
+  const where = await get(`apps/${app.id}/appAvailabilityV2`);
+  show('Countries', where?.id ? `set, new countries ${where.attributes.availableInNewTerritories ? 'included' : 'not included'}` : String(where));
+  const subs = list(await get(`reviewSubmissions?filter[app]=${app.id}&limit=5`));
+  show('Sent to review so far', subs.map((s) => s.attributes.state).join(', ') || 'never');
+}
+
 async function upload(archive) {
   const team = await check();
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'testflight-'));
@@ -194,9 +255,9 @@ module.exports = { privateKey };
 
 if (require.main === module) {
   const [, , command, arg] = process.argv;
-  const commands = { check, prepare, upload, invite };
-  if (!commands[command] || (!arg && command !== 'check')) {
-    console.error('Usage: testflight.cjs check, prepare|upload ARCHIVE, or invite BUILD');
+  const commands = { check, listing, prepare, upload, invite };
+  if (!commands[command] || (!arg && !['check', 'listing'].includes(command))) {
+    console.error('Usage: testflight.cjs check|listing, prepare|upload ARCHIVE, or invite BUILD');
     process.exit(2);
   }
   Promise.resolve().then(() => commands[command](arg)).catch((e) => {

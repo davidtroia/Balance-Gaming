@@ -46,6 +46,8 @@ let html = fs.readFileSync(htmlPath, 'utf8');
 html = html.replace(/\s*<div class="showcase">[\s\S]*?<\/div>/, '');
 html = html.replace(/<p class="notice">[\s\S]*?<\/p>/,
   '<p class="notice">For entertainment only, for adults 18+. Coins have no cash value and cannot be redeemed. No real-money gambling and no prizes. Winning in this game does not mean you would win at real-money gambling.</p>');
+// It is a game, not a web page: a double tap or pinch must never zoom it.
+html = must(html, 'width=device-width, initial-scale=1, viewport-fit=cover', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
 html = must(html, 'Sound on. Play credits only.', 'Sound on. Coins have no cash value. 18+');
 html = must(html, '<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="edition.css">');
 // The player guide shows no return-to-player figure in the consumer app.

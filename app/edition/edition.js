@@ -147,6 +147,15 @@ for (const sheet of document.querySelectorAll('.ed-sheet:not(.ed-doc)')) {
   sheet.append(body);
 }
 
+// Double-tap and pinch zoom are off (see build-app.js and edition.css). If the
+// phone still nudges the page out of place, put it straight back.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+const settle = () => {
+  if (document.body.classList.contains('fitted') && (scrollX || scrollY) && !document.activeElement?.matches('input, textarea')) scrollTo(0, 0);
+};
+addEventListener('scroll', settle, { passive: true });
+window.visualViewport?.addEventListener('resize', settle);
+
 $('startBtn').insertAdjacentHTML('afterend', '<p class="ed-conn" id="edConn" role="status" hidden></p>');
 
 // ---------- wallet state ----------

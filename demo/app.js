@@ -204,6 +204,8 @@ function renderHud() {
     const jp = el.dataset.jp;
     const value = jp === 'GRAND' ? C.HOLD_AND_WIN.grand.value : C.COIN_VALUES.find((c) => c.jackpot === jp).value;
     el.textContent = money(value * bet());
+    // Big bets make long numbers: shrink them to stay inside the gold frame.
+    el.dataset.long = el.textContent.length > 9 ? '2' : el.textContent.length > 7 ? '1' : '';
   }
 }
 

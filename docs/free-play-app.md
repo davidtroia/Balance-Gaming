@@ -58,7 +58,11 @@ In Xcode: select the **App** target › Signing & Capabilities › Team = Balanc
 
 Sandbox purchases: on the iPhone, Settings › Developer › Sandbox Apple Account, sign in with the sandbox tester from App Store Connect. Builds run from Xcode always buy in sandbox (no charge).
 
-For TestFlight / the App Store: Product › Archive, then Distribute App › App Store Connect.
+The iPhone app has no Facebook or Google SDK: `app/trim-ios-sdks.cjs` takes them out of the sign-in plugin before each `npx cap sync`.
+
+**TestFlight, without a Mac.** Run the `iOS build check` workflow with `testflight` ticked. It archives the app, signs it with Apple's cloud certificate, uploads it, and adds the account owner as an internal tester (`app/ios/testflight.cjs`). It needs three GitHub Actions secrets from an App Store Connect API team key with the Admin role: `ASC_ISSUER_ID`, `ASC_KEY_ID` and `ASC_KEY` (the text of the `.p8` file). TestFlight purchases are free and use the tester's own Apple Account.
+
+The same check opens the app on a simulated iPhone each time and keeps the screenshot as an artifact, because an app built with the iOS 27 SDK can compile and still crash at launch.
 
 ## Telegram Mini App
 

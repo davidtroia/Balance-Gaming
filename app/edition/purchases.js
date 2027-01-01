@@ -56,22 +56,32 @@ export async function loadProducts() {
   }
 }
 
-// The raw store error, for the server log.
-function storeError(e) {
+// The raw store error, for the server log. The native plugin puts its extra
+// details (readable code, underlying Apple error) in `data`.
+export function storeError(e) {
+  const d = { ...e?.data, ...e?.data?.info, ...e?.userInfo };
+  const pick = (k) => e?.[k] ?? d[k];
   return {
-    code: e?.code, message: e?.message,
-    underlying: [e?.underlyingErrorMessage, e?.readableErrorCode, e?.userCancelled ? 'userCancelled' : ''].filter(Boolean).join(' | '),
+    code: e?.code ?? d.code, message: e?.message ?? d.message,
+    underlying: [pick('underlyingErrorMessage'), pick('readableErrorCode'), pick('userCancelled') ? 'userCancelled' : '',
+      pick('storeKitError') ? JSON.stringify(pick('storeKitError')) : ''].filter(Boolean).join(' | '),
   };
 }
 
-function osVersion() {
+// The iPhone's web view always says iOS 18.7, whatever the phone runs, so the
+// iPhone app saves the real version at launch (AppDelegate.swift).
+let realOs = '';
+async function osVersion() {
+  if (!realOs && platform() === 'ios') {
+    try { realOs = (await window.Capacitor.Plugins.Preferences.get({ key: 'osVersion' })).value || ''; } catch { /* use the browser's answer */ }
+  }
   const m = navigator.userAgent.match(/OS (\d+)[_.](\d+)/);
-  return `${platform() || 'web'} ${m ? `${m[1]}.${m[2]}` : navigator.userAgent.slice(0, 120)}`;
+  return `${platform() || 'web'} ${realOs || (m ? `${m[1]}.${m[2]} (web view)` : navigator.userAgent.slice(0, 120))}`;
 }
 
 // Sends a store problem to the wallet server's log (never blocks the player).
-function report(kind, data) {
-  const entry = { kind, os: osVersion(), ...data };
+async function report(kind, data) {
+  const entry = { kind, os: await osVersion(), ...data };
   console.warn('[coin shop]', JSON.stringify(entry));
   Cloud.diag(entry).catch(() => {});
 }
@@ -83,36 +93,47 @@ export async function switchPlayer(playerId) {
 
 // Opens the store's payment sheet. Resolves { cancelled: true } if the player
 // backs out, otherwise the wallet sync result { credited: [...], wallet }.
-export async function buy(pack) {
+// `known` is the wallet's purchase list from before this purchase.
+export async function buy(pack, known = []) {
   if (Cloud.mode === 'dev') return Cloud.devPurchase(pack.id);
   const product = products[pack.id];
   if (!product) throw new Cloud.WalletError('product', 'This pack is not available right now. Please try again later.');
+  const asked = Date.now();
   try {
     await RC().purchaseStoreProduct({ product });
   } catch (e) {
+    // How long the store took to answer: a cancel after a few seconds with
+    // the payment sheet open looks different from one that never showed it.
+    const details = storeError(e);
+    details.underlying = [`answered after ${((Date.now() - asked) / 1000).toFixed(1)}s`, details.underlying].filter(Boolean).join(' | ');
     // Every store error is logged with its raw code: some iOS 27 TestFlight
     // builds have reported a failed first purchase as a cancel.
     if (e?.userCancelled || e?.code === '1' || e?.code === 1) {
-      report('purchase_cancelled', { product: pack.id, ...storeError(e) });
+      report('purchase_cancelled', { product: pack.id, ...details });
       return { cancelled: true };
     }
-    report('purchase_error', { product: pack.id, ...storeError(e) });
+    report('purchase_error', { product: pack.id, ...details });
     // Payment pending (Ask to Buy, slow card): coins arrive through the webhook.
     if (e?.code === '20' || e?.code === 20) throw new Cloud.WalletError('pending', 'Your purchase is waiting for approval. Your coins will arrive as soon as it goes through.');
     const code = e?.code !== undefined && e?.code !== null ? ` (store code ${e.code})` : '';
     throw new Cloud.WalletError('store', `The App Store could not complete the purchase. If you were charged, your coins will show up here shortly; otherwise please try again in a few minutes.${code}`);
   }
-  return syncWithRetry();
+  return syncWithRetry(pack, known);
 }
 
-// RevenueCat can take a moment to see a brand-new transaction.
-export async function syncWithRetry() {
+// RevenueCat can take a moment to see a brand-new transaction. Its webhook can
+// also reach the server before the app asks: the coins are then in the wallet
+// already, with nothing left to credit, so look for the new purchase there too.
+async function syncWithRetry(pack, known) {
+  const before = new Set(known.filter((p) => p.product === pack.id).map((p) => p.at));
   let last = null;
   for (const wait of [0, 1500, 3000, 6000]) {
     if (wait) await new Promise((r) => setTimeout(r, wait));
     try {
       last = await Cloud.sync();
       if (last.credited.length) return last;
+      const added = last.wallet?.purchases?.find((p) => p.product === pack.id && !before.has(p.at));
+      if (added) return { ...last, credited: [{ coins: added.coins, name: added.name }] };
     } catch (e) { if (e.code === 'setup') throw e; }
   }
   return last || { credited: [], wallet: null };

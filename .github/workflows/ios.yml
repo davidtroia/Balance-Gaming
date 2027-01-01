@@ -6,17 +6,67 @@ name: iOS build check
 # or by hand from the Actions tab.
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Machine to build on. macos-26 (Xcode 26) is free sooner, and Apple still accepts its builds
+        default: xcode-27
+      testflight:
+        description: Also send the app to TestFlight
+        type: boolean
+        default: false
+      app_from_run:
+        description: Only repeat the launch check, on the app built by this run (its id)
+      invite_build:
+        description: Only invite the account owner to this TestFlight build number
+      listing:
+        description: Only list what the App Store page still needs (changes nothing)
+        type: boolean
+        default: false
   push:
     paths:
       - 'app/ios/**'
       - 'app/package.json'
       - 'app/package-lock.json'
       - 'app/capacitor.config.json'
+      - 'app/trim-ios-sdks.cjs'
       - '.github/workflows/ios.yml'
 
 jobs:
+  # A bad key or app setup should fail here, not after ten minutes on the Mac.
+  apple-key:
+    if: inputs.testflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node app/ios/testflight.cjs check
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+
+  listing:
+    if: inputs.listing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node app/ios/testflight.cjs listing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+
   simulator:
-    runs-on: macos-15
+    needs: apple-key
+    if: ${{ !failure() && !cancelled() && !inputs.app_from_run && !inputs.invite_build && !inputs.listing }} # apple-key is skipped on ordinary runs
+    runs-on: ${{ inputs.runner || 'xcode-27' }} # the Xcode on David's Mac; older ones accept settings it rejects
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +84,87 @@ jobs:
       - name: Build for the iOS simulator
         working-directory: app/ios/App
         run: |
+          xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
           exit ${PIPESTATUS[0]}
+      - name: Build for a real iPhone (unsigned)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            -derivedDataPath build CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO archive | tail -40
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          node ../testflight.cjs prepare build/App.xcarchive
+      - name: Check no Facebook or Google SDK is in the app
+        working-directory: app/ios/App
+        run: |
+          resolved=$(find . -name Package.resolved -not -path '*/checkouts/*')
+          test -n "$resolved"
+          cat $resolved
+          ! grep -iE 'facebook|googlesignin' $resolved
+      - name: Send to TestFlight
+        if: inputs.testflight
+        working-directory: app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: node ../testflight.cjs upload build/App.xcarchive
+      - run: ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app /tmp/simulator-app.zip
+        working-directory: app/ios/App
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-app
+          path: /tmp/simulator-app.zip
+          retention-days: 5
+
+  # A build can pass and still crash at launch: apps built with the iOS 27 SDK
+  # must use the scene life cycle. By hand only (app_from_run) for now: every try
+  # so far froze GitHub's Mac until it was cancelled, at 10x minutes. Until that
+  # is solved, a TestFlight build has to be opened on a real iPhone.
+  launch:
+    if: inputs.app_from_run
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read # to fetch the app another run built
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+          run-id: ${{ inputs.app_from_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: ditto -x -k simulator-app.zip .
+      - name: Open the app on a simulated iPhone
+        timeout-minutes: 12
+        run: app/ios/open-on-simulator.sh App.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        timeout-minutes: 3
+        with:
+          name: launch-screenshot
+          path: |
+            launch.png
+            launch.log
+
+  # Waiting for Apple is cheap here and costs 10x on the Mac.
+  invite:
+    if: ${{ !cancelled() && (inputs.invite_build || (inputs.testflight && needs.simulator.result == 'success')) }}
+    needs: simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node app/ios/testflight.cjs invite ${{ inputs.invite_build || github.run_number }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}

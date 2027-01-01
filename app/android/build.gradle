@@ -7,8 +7,8 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.7.2'
-        classpath 'com.google.gms:google-services:4.4.2'
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath 'com.google.gms:google-services:4.4.4'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
@@ -21,12 +21,6 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-    }
-    // @capgo/capacitor-social-login asks for androidx.browser 1.9.0, which
-    // needs compileSdk 36 and Android Gradle plugin 8.9.1. Capacitor 7 uses
-    // compileSdk 35 and AGP 8.7, so pin the last browser release built for them.
-    configurations.configureEach {
-        resolutionStrategy.force 'androidx.browser:browser:1.8.0'
     }
 }
 

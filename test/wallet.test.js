@@ -183,6 +183,14 @@ test('signing in on a new phone brings back the same wallet and keeps coins boug
   assert.equal((await api('link', { provider: 'dev', idToken: 'apple-123' }, t4)).body.switched, false);
 });
 
+test('a purchase notice for an unknown player is skipped, and a known alias still gets the coins', async () => {
+  const deps = memoryDeps();
+  const id = (await newPlayer(client(deps))).split('.')[0];
+  const notice = (ids) => handle(new Request('https://w.test/v1/revenuecat', { method: 'POST', headers: { authorization: 'Bearer hook-secret' }, body: JSON.stringify({ event: { type: 'NON_RENEWING_PURCHASE', product_id: PACKS[0].id, transaction_id: 'tx-alias', purchased_at_ms: Date.now(), ...ids } }) }), ENV, deps).then(async (r) => ({ status: r.status, body: await r.json() }));
+  assert.deepEqual(await notice({ app_user_id: 'p_missing' }), { status: 200, body: { ignored: 'unknown player' } });
+  assert.deepEqual(await notice({ app_user_id: 'p_missing', aliases: [id] }), { status: 200, body: { ok: true, credited: true } });
+});
+
 test('dev test store and dev sign-in are off unless DEV is set', async () => {
   const deps = memoryDeps();
   const prod = { ...ENV, DEV: undefined };

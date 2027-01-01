@@ -137,6 +137,25 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="ed-toast" id="edToast" role="status" aria-live="polite" hidden><span id="edToastKicker"></span><b id="edToastAmount"></b></div>
 `);
 
+// Everything under a panel's title scrolls in its own box, so long text stops
+// inside the gold frame instead of running over it.
+for (const sheet of document.querySelectorAll('.ed-sheet:not(.ed-doc)')) {
+  const header = sheet.querySelector('header');
+  const body = document.createElement('div');
+  body.className = 'ed-body';
+  while (header.nextSibling) body.append(header.nextSibling);
+  sheet.append(body);
+}
+
+// Double-tap and pinch zoom are off (see build-app.js and edition.css). If the
+// phone still nudges the page out of place, put it straight back.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+const settle = () => {
+  if (document.body.classList.contains('fitted') && (scrollX || scrollY) && !document.activeElement?.matches('input, textarea')) scrollTo(0, 0);
+};
+addEventListener('scroll', settle, { passive: true });
+window.visualViewport?.addEventListener('resize', settle);
+
 $('startBtn').insertAdjacentHTML('afterend', '<p class="ed-conn" id="edConn" role="status" hidden></p>');
 
 // ---------- wallet state ----------
@@ -300,6 +319,7 @@ let buying = false;
 function shopNote(msg) {
   $('edStoreStatus').hidden = !msg;
   $('edStoreStatus').textContent = msg || '';
+  if (msg) $('edStore').querySelector('.ed-body').scrollTop = 0;
 }
 let packRetryAt = 0;
 function openStore() {
@@ -337,7 +357,7 @@ $('edPacks').addEventListener('click', async (e) => {
     // The server checks the state, the spending limit and any break first.
     const check = await Cloud.canBuy(pack.id);
     if (!check.ok) { shopNote(check.message); return; }
-    const r = await IAP.buy(pack);
+    const r = await IAP.buy(pack, W?.purchases);
     if (r.cancelled) {
       shopNote('Purchase not completed. If you were charged, your coins will show up here shortly.');
       // If the store wrongly reported a completed purchase as cancelled, this
